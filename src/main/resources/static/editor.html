@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Editor — Editores y Mazmorras</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header>
+        <a href="/">← Volver</a>
+        <h1>Editor de mazmorras</h1>
+        <span id="mensaje"></span>
+    </header>
+
+    <main id="editor">
+        <aside id="paleta" aria-label="Herramientas"></aside>
+
+        <canvas id="lienzo"></canvas>
+
+        <aside id="controles">
+            <button id="nueva">Nueva mazmorra</button>
+            <button id="cargar">Cargar por id</button>
+            <button id="guardar">💾 Guardar</button>
+            <div class="plantas">
+                <button id="plantaAnterior" title="Planta anterior">▲</button>
+                <button id="plantaSiguiente" title="Planta siguiente / nueva">▼</button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Selector de botín del cofre -->
+    <div id="dialogoBotin" class="dialogo oculto">
+        <div class="dialogo-contenido">
+            <h2>Contenido del cofre</h2>
+            <div id="listaBotin"></div>
+            <div class="dialogo-acciones">
+                <button id="btnBotinOk">Asignar</button>
+                <button id="btnBotinCancelar">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/editor.js"></script>
+</body>
+</html>

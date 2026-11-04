@@ -1,0 +1,163 @@
+:root {
+    --fondo: #101218;
+    --panel: #1c1f28;
+    --panel-borde: #2c3140;
+    --texto: #e4e4ea;
+    --texto-suave: #9a9aa8;
+    --acento: #c9a227;
+    --error: #e06060;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: system-ui, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    background: var(--panel);
+    border-bottom: 1px solid var(--panel-borde);
+}
+header h1 { font-size: 1.1rem; margin: 0; }
+header a { color: var(--texto-suave); text-decoration: none; }
+header a:hover { color: var(--texto); }
+
+main { padding: 1.5rem; }
+
+.oculto { display: none !important; }
+.error { color: var(--error); }
+
+/* ---------- Pantalla principal ---------- */
+
+.zonas {
+    display: flex;
+    gap: 1.5rem;
+    max-width: 720px;
+    margin: 3rem auto;
+}
+.zona {
+    flex: 1;
+    display: block;
+    padding: 2rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--texto);
+    text-align: center;
+}
+.zona:hover:not(.desactivada) { border-color: var(--acento); }
+.zona.desactivada { opacity: 0.45; cursor: not-allowed; }
+.zona p { color: var(--texto-suave); }
+
+#acceso { max-width: 360px; margin: 4rem auto; background: var(--panel);
+          border: 1px solid var(--panel-borde); border-radius: 10px; padding: 1.5rem; }
+#formAcceso { display: flex; gap: 0.5rem; }
+input {
+    flex: 1;
+    background: var(--fondo);
+    border: 1px solid var(--panel-borde);
+    color: var(--texto);
+    border-radius: 6px;
+    padding: 0.5rem;
+}
+
+button {
+    background: var(--panel-borde);
+    color: var(--texto);
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+}
+button:hover { background: #3a4152; }
+#guardar { background: var(--acento); color: #101218; font-weight: bold; }
+
+/* ---------- Editor ---------- */
+
+#editor {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+#paleta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+    border-radius: 10px;
+    padding: 0.7rem;
+}
+.herramienta { display: flex; align-items: center; gap: 0.5rem; text-align: left; }
+.herramienta .muestra { width: 18px; height: 18px; border-radius: 3px; display: inline-block; image-rendering: pixelated; }
+.herramienta.activa { background: var(--acento); color: #101218; font-weight: bold; }
+
+#lienzo {
+    border: 1px solid var(--panel-borde);
+    border-radius: 6px;
+    cursor: crosshair;
+    max-width: 100%;
+    height: auto;
+}
+
+#controles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+    border-radius: 10px;
+    padding: 0.7rem;
+}
+.plantas { display: flex; gap: 0.4rem; }
+
+/* ---------- Diálogo de botín ---------- */
+
+.dialogo {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 10, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+.dialogo-contenido {
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+    border-radius: 10px;
+    padding: 1.2rem;
+    width: min(440px, 90vw);
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+.dialogo-contenido h2 { margin: 0; font-size: 1rem; }
+#listaBotin { overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem; }
+.botin-item {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.4rem;
+    align-items: baseline;
+    background: var(--fondo);
+    border: 1px solid var(--panel-borde);
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+}
+.botin-item:hover { border-color: var(--acento); }
+.botin-item .efecto { color: var(--texto-suave); }
+.dialogo-acciones { display: flex; gap: 0.5rem; justify-content: flex-end; }
+#btnBotinOk { background: var(--acento); color: #101218; font-weight: bold; }
