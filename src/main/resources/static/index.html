@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Editores y Mazmorras</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header>
+        <h1>⚔️ Editores y Mazmorras</h1>
+        <span id="identidad"></span>
+    </header>
+
+    <main>
+        <!-- Alta de usuario: solo se ve si aún no hay usuarioId guardado -->
+        <section id="acceso" class="oculto">
+            <h2>¿Quién eres?</h2>
+            <form id="formAcceso">
+                <input id="nombreUsuario" placeholder="Tu nombre" required>
+                <button type="submit">Entrar</button>
+            </form>
+            <p id="errorAcceso" class="error"></p>
+        </section>
+
+        <!-- Pantalla principal: dos zonas -->
+        <section id="menu" class="zonas oculto">
+            <a class="zona" href="editor.html">
+                <h2>🛠️ Editor</h2>
+                <p>Crea y diseña tus mazmorras: celdas, cofres y trampas.</p>
+            </a>
+            <a class="zona desactivada" href="#" onclick="return false">
+                <h2>🎮 Jugar</h2>
+                <p>Próximamente: recorre las mazmorras creadas por la comunidad.</p>
+            </a>
+        </section>
+    </main>
+
+    <script type="module">
+        import { api } from "./js/api.js";
+
+        const acceso = document.getElementById("acceso");
+        const menu = document.getElementById("menu");
+        const identidad = document.getElementById("identidad");
+
+        function refrescar() {
+            const conectado = api.estaIdentificado();
+            acceso.classList.toggle("oculto", conectado);
+            menu.classList.toggle("oculto", !conectado);
+        }
+
+        document.getElementById("formAcceso").addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            try {
+                const usuario = await api.crearUsuario(document.getElementById("nombreUsuario").value.trim());
+                localStorage.setItem("usuarioId", usuario.id);
+                refrescar();
+            } catch (e) {
+                document.getElementById("errorAcceso").textContent = e.message;
+            }
+        });
+
+        refrescar();
+    </script>
+</body>
+</html>
