@@ -428,9 +428,13 @@ ALTER TABLE ONLY public.voto
 
 CREATE TABLE public.juego (
     id bigint NOT NULL,
+    mazmorra bigint NOT NULL,
 );
 
 ALTER TABLE public.juego OWNER TO minitienda;
+
+ALTER TABLE ONLY public.juego
+    ADD CONSTRAINT juego_mazmorra_fk FOREIGN KEY (mazmorra) REFERENCES public.mazmorra(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY public.juego
     ADD CONSTRAINT juego_pkey PRIMARY KEY (id);
@@ -451,6 +455,9 @@ CREATE TABLE public.jugador (
     usuario uuid NOT NULL,
     juego bigint NOT NULL,
     salud integer NOT NULL,
+    posx integer NOT NULL,
+    posy integer NOT NULL,
+    planta integer NOT NULL,
 );
 
 ALTER TABLE public.jugador OWNER TO minitienda;
