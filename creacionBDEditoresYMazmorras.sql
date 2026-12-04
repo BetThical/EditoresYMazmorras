@@ -499,13 +499,14 @@ ALTER TABLE ONLY public.elementojuego
 
 CREATE TABLE public.cofrejuego (
     elementojuego bigint NOT NULL,
+    juego bigint NOT NULL,
     objetos character varying(64)[] NOT NULL
 );
 
 ALTER TABLE public.cofrejuego OWNER TO minitienda;
 
 ALTER TABLE ONLY public.cofrejuego
-    ADD CONSTRAINT cofrejuego_elementojuego_fk FOREIGN KEY (elementojuego) REFERENCES public.elementojuego(id) ON DELETE CASCADE;
+    ADD CONSTRAINT cofrejuego_elementojuego_fk FOREIGN KEY (elementojuego,juego) REFERENCES public.elementojuego(id,juego) ON DELETE CASCADE;
 
 \unrestrict hbIjBUe6MFmlIwkMCGLPtTnXw1oATZ0NSRtaxMXMRxvnqnwpCAWNG6dmXOGG8kZ
 
