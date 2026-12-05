@@ -95,6 +95,9 @@ public class JuegoService {
         jugador.setPosx(0);
         jugador.setPosy(0);
         jugador.setPlanta(0);
+        jugador.setSaludmax(20);
+        jugador.setAtaque(1);
+        jugador.setUltimaaccionintentada(TipoAccion.NADA);
         jugadores.save(jugador);
         return JuegoDTO.de(j);
     }

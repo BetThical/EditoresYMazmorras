@@ -16,6 +16,12 @@ public class Jugador {
     private Integer posy;
     @Column(name = "planta", nullable = false)
     private Integer planta;
+    @Column(name = "saludmax", nullable = false)
+    private Integer saludmax;
+    @Column(name = "ataque", nullable = false)
+    private Integer ataque;
+    @Column(name = "ultimaaccionintentada", nullable = false)
+    private TipoAccion ultimaaccionintentada;
     public JugadorId getId() {
         return id;
     }
@@ -48,5 +54,29 @@ public class Jugador {
 
     public void setPlanta(Integer planta) {
         this.planta = planta;
+    }
+
+    public Integer getSaludmax() {
+        return saludmax;
+    }
+
+    public void setSaludmax(Integer saludmax) {
+        this.saludmax = saludmax;
+    }
+
+    public Integer getAtaque() {
+        return ataque;
+    }
+
+    public void setAtaque(Integer ataque) {
+        this.ataque = ataque;
+    }
+
+    public TipoAccion getUltimaaccionintentada() {
+        return ultimaaccionintentada;
+    }
+
+    public void setUltimaaccionintentada(TipoAccion ultimaaccionintentada) {
+        this.ultimaaccionintentada = ultimaaccionintentada;
     }
 }

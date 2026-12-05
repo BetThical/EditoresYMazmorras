@@ -458,6 +458,9 @@ CREATE TABLE public.jugador (
     posx integer NOT NULL,
     posy integer NOT NULL,
     planta integer NOT NULL,
+    saludmax integer NOT NULL,
+    ataque integer NOT NULL,
+    ultimaaccionintentada character varying(64) NOT NULL,
 );
 
 ALTER TABLE public.jugador OWNER TO minitienda;
