@@ -13,4 +13,19 @@ public class JugadorId implements Serializable {
 
     @Column(name = "juego")
     private Long juego;
+
+    public UUID getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(UUID usuario) {
+        this.usuario = usuario;
+    }
+    public Long getJuego() {
+        return juego;
+    }
+
+    public void setJuego(Long juego) {
+        this.juego = juego;
+    }
 }

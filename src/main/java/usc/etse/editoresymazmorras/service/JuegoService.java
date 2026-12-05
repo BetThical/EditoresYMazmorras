@@ -88,7 +88,14 @@ public class JuegoService {
             }
         }
         Jugador jugador=new Jugador();
-        jugadores.save(j);
+        JugadorId jugadorid=new JugadorId();
+        jugadorid.setUsuario(body.usuario());
+        jugadorid.setJuego(j.getId());
+        jugador.setSalud(20);
+        jugador.setPosx(0);
+        jugador.setPosy(0);
+        jugador.setPlanta(0);
+        jugadores.save(jugador);
         return JuegoDTO.de(j);
     }
 }
