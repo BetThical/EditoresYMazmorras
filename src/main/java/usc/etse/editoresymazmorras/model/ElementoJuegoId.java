@@ -10,10 +10,8 @@ import java.util.Objects;
 @Embeddable
 public class ElementoJuegoId implements Serializable {
 
-    @Column(name = "id")
     private Long id;
 
-    @Column(name = "juego")
     private Long juego;
 
     public ElementoJuegoId() {

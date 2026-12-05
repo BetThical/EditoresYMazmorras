@@ -9,5 +9,17 @@ public enum TipoElemento {
     COFRE,
     TRAMPA,
     ENTRADA,
-    SALIDA
+    SALIDA,
+    ZOMBI,
+    GELATINA,
+    BRUJO,
+    ZOMBIBRONCE,
+    GELATINABRONCE,
+    BRUJOBRONCE,
+    ZOMBIPLATA,
+    GELATINAPLATA,
+    BRUJOPLATA,
+    ZOMBIORO,
+    GELATINAORO,
+    BRUJOORO,
 }

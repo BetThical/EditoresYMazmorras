@@ -3,27 +3,92 @@ package usc.etse.editoresymazmorras.service;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import usc.etse.editoresymazmorras.dto.CrearUsuarioDTO;
-import usc.etse.editoresymazmorras.dto.JuegoDTO;
-import usc.etse.editoresymazmorras.dto.UsuarioDTO;
+import usc.etse.editoresymazmorras.dto.*;
+import usc.etse.editoresymazmorras.model.*;
+import usc.etse.editoresymazmorras.repository.*;
+import usc.etse.editoresymazmorras.service.MazmorraService;
 import usc.etse.editoresymazmorras.exception.NoAutenticadoException;
 import usc.etse.editoresymazmorras.exception.NoEncontradoException;
 import usc.etse.editoresymazmorras.exception.PeticionInvalidaException;
-import usc.etse.editoresymazmorras.model.Juego;
-import usc.etse.editoresymazmorras.model.Usuario;
-import usc.etse.editoresymazmorras.repository.JuegoRepository;
-import usc.etse.editoresymazmorras.repository.UsuarioRepository;
 
 @Service
 public class JuegoService {
     private final JuegoRepository juegos;
-    public JuegoService(JuegoRepository juegos){
+    private final ElementoJuegoRepository elementosjuegos;
+    private final CofreJuegoRepository cofresjuegos;
+    private final JugadorRepository jugadores;
+    private final MazmorraService mazmorraService;
+    public JuegoService(JuegoRepository juegos, ElementoJuegoRepository elementosjuegos, CofreJuegoRepository cofresjuegos, JugadorRepository jugadores, MazmorraService mazmorraService){
         this.juegos=juegos;
+        this.elementosjuegos=elementosjuegos;
+        this.cofresjuegos=cofresjuegos;
+        this.jugadores=jugadores;
+        this.mazmorraService=mazmorraService;
     }
     @Transactional
-    public JuegoDTO anadirJuego(JuegoDTO body) {
+    public JuegoDTO anadirJuego(JuegoInicioDTO body) {
         Juego j = new Juego();
         j.setMazmorra(body.mazmorra());
-        return JuegoDTO.de(juegos.save(j));
+        j=juegos.save(j);
+        MazmorraDetalleDTO detalle=mazmorraService.detalle(j.getMazmorra());
+        for (CeldaDTO celda:detalle.celdas()){
+            ElementoJuego e =new ElementoJuego();
+            e.setJuego(j.getId());
+            e.setPlanta(celda.planta());
+            e.setTipo(celda.tipo());
+            e.setPosx(celda.x());
+            e.setPosy(celda.y());
+            if(celda.tipo().equals(TipoElemento.ZOMBI)){
+                e.setSalud(Integer.valueOf(5));
+            }
+            else if(celda.tipo().equals(TipoElemento.GELATINA)){
+                e.setSalud(Integer.valueOf(10));
+            }
+            else if(celda.tipo().equals(TipoElemento.BRUJO)){
+                e.setSalud(Integer.valueOf(3));
+            }
+            else if(celda.tipo().equals(TipoElemento.ZOMBIBRONCE)){
+                e.setSalud(Integer.valueOf(10));
+            }
+            else if(celda.tipo().equals(TipoElemento.GELATINABRONCE)){
+                e.setSalud(Integer.valueOf(20));
+            }
+            else if(celda.tipo().equals(TipoElemento.BRUJOBRONCE)){
+                e.setSalud(Integer.valueOf(6));
+            }
+            else if(celda.tipo().equals(TipoElemento.ZOMBIPLATA)){
+                e.setSalud(Integer.valueOf(20));
+            }
+            else if(celda.tipo().equals(TipoElemento.GELATINAPLATA)){
+                e.setSalud(Integer.valueOf(40));
+            }
+            else if(celda.tipo().equals(TipoElemento.BRUJOPLATA)){
+                e.setSalud(Integer.valueOf(12));
+            }
+            else if(celda.tipo().equals(TipoElemento.ZOMBIORO)){
+                e.setSalud(Integer.valueOf(40));
+            }
+            else if(celda.tipo().equals(TipoElemento.GELATINAORO)){
+                e.setSalud(Integer.valueOf(80));
+            }
+            else if(celda.tipo().equals(TipoElemento.BRUJOORO)){
+                e.setSalud(Integer.valueOf(24));
+            }
+            else{
+                e.setSalud(Integer.valueOf(1000000));
+            }
+            e=elementosjuegos.save(e);
+            if((celda.tipo().equals(TipoElemento.COFRE))){
+                Cofre cofre= mazmorraService.cofreElemento(new ElementoMazmorraId(j.getMazmorra(),celda.x(),celda.y(),celda.planta()));
+                CofreJuego cofrejuego=new CofreJuego();
+                cofrejuego.setObjetos(cofre.getObjetos().clone());
+                cofrejuego.setId(e.getId());
+                cofrejuego.setJuego(e.getJuego());
+                cofresjuegos.save(cofrejuego);
+            }
+        }
+        Jugador jugador=new Jugador();
+        jugadores.save(j);
+        return JuegoDTO.de(j);
     }
 }

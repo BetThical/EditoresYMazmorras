@@ -6,10 +6,17 @@ import jakarta.persistence.*;
 // Clave = mazmorra + coordenadas (x, y, planta); el botín va aparte en cofre.
 @Entity
 @Table(name = "elementojuego")
+@IdClass(ElementoJuegoId.class)
 public class ElementoJuego {
 
-    @EmbeddedId
-    private ElementoJuegoId id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
+    @Id
+    @Column(name = "juego")
+    private Long juego;
 
     // Se persiste como varchar gracias a STRING (respeta el varchar(64) de la BD).
     @Enumerated(EnumType.STRING)
@@ -25,12 +32,20 @@ public class ElementoJuego {
     @Column(name = "planta", nullable = false)
     private Integer planta;
 
-    public ElementoJuegoId getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(ElementoJuegoId id) {
+    public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getJuego() {
+        return juego;
+    }
+
+    public void setJuego(Long juego) {
+        this.juego = juego;
     }
 
     public TipoElemento getTipo() {

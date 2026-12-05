@@ -23,7 +23,7 @@ public class JuegoController {
         this.juegos = juegos;
     }
     @PostMapping
-    public ResponseEntity<JuegoDTO> anadirJuego(@RequestBody(required = false) JuegoDTO body) {
+    public ResponseEntity<JuegoDTO> anadirJuego(@RequestBody(required = false) JuegoInicioDTO body) {
         JuegoDTO creado = juegos.anadirJuego(body);
         return ResponseEntity.created(URI.create("/juegos/" + creado.id())).body(creado);
     }

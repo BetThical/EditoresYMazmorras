@@ -176,4 +176,9 @@ public class MazmorraService {
         return new MazmorraDetalleDTO(m.getId(), m.getNombre(), m.getUpvotes(), m.getDownvotes(), m.getCreador(),
                 celdas);
     }
+
+    //Método para otros servicios que busca el cofre de una mazmorra en una cierta posición.
+    protected Cofre cofreElemento(ElementoMazmorraId id){
+        return cofres.findById(id).orElseThrow(() -> new NoEncontradoException("Cofre no encontrado"));
+    }
 }

@@ -1,17 +1,10 @@
 package usc.etse.editoresymazmorras.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import usc.etse.editoresymazmorras.model.ElementoJuego;
-import usc.etse.editoresymazmorras.model.ElementoJuegoId;
-import usc.etse.editoresymazmorras.model.ElementoMazmorra;
-import usc.etse.editoresymazmorras.model.ElementoMazmorraId;
+import usc.etse.editoresymazmorras.model.Jugador;
+import usc.etse.editoresymazmorras.model.JugadorId;
 
-import java.util.List;
 
-public interface ElementoJuegoRepository extends JpaRepository<ElementoJuego, ElementoJuegoId> {
+public interface JugadorRepository extends JpaRepository<Jugador, JugadorId> {
 
-    // Todo el mapa de una mazmorra para un juego.
-    List<ElementoJuego> findByIdJuego(Long juego);
-
-    void deleteByIdJuego(Long juego);
 }

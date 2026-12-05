@@ -19,7 +19,7 @@ public class Jugador {
     public JugadorId getId() {
         return id;
     }
-    public Long getSalud() {
-        return id;
+    public Integer getSalud() {
+        return salud;
     }
 }
