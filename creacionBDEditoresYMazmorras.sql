@@ -462,6 +462,7 @@ CREATE TABLE public.jugador (
     planta integer NOT NULL,
     saludmax integer NOT NULL,
     ataque integer NOT NULL,
+    defensa integer DEFAULT 0 NOT NULL,
     ultimaaccionintentada character varying(64) NOT NULL
 );
 

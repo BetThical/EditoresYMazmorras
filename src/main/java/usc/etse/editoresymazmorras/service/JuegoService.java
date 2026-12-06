@@ -60,12 +60,15 @@ public class JuegoService {
         int spawnX = 0;
         int spawnY = 0;
         int spawnPlanta = 0;
+        boolean spawnEncontrada = false;
         for (CeldaDTO celda : detalle.celdas()) {
-            if (celda.tipo() == TipoElemento.ENTRADA) {
-                // El jugador empieza en la entrada (si hay varias, la primera).
+            if (celda.tipo() == TipoElemento.ENTRADA
+                    && (!spawnEncontrada || celda.planta() < spawnPlanta)) {
+                // Empieza en la entrada de la planta más baja (la primera que aparezca).
                 spawnX = celda.x();
                 spawnY = celda.y();
                 spawnPlanta = celda.planta();
+                spawnEncontrada = true;
             }
             ElementoJuego e = new ElementoJuego();
             e.setId(elementosjuegos.siguienteId());
@@ -97,13 +100,14 @@ public class JuegoService {
         jugador.setSalud(20);
         jugador.setSaludmax(20);
         jugador.setAtaque(1);
+        jugador.setDefensa(0);
         jugador.setPosx(spawnX);
         jugador.setPosy(spawnY);
         jugador.setPlanta(spawnPlanta);
         jugador.setUltimaaccionintentada(TipoAccion.NADA);
         jugador = jugadores.save(jugador);
 
-        return new JuegoDetalleDTO(j.getId(), j.getMazmorra(),
+        return new JuegoDetalleDTO(j.getId(), j.getMazmorra(), estadoDe(j, jugador),
                 List.of(JugadorDTO.de(jugador)), dtoceldas);
     }
 
@@ -123,10 +127,12 @@ public class JuegoService {
             dtoceldas.add(new CeldaJuegoDTO(e.getId(), e.getSalud(), e.getPosx(), e.getPosy(),
                     e.getPlanta(), e.getTipo(), objetos));
         }
-        List<JugadorDTO> dtojugadores = jugadores.buscarPorJuego(j.getId()).stream()
+        List<Jugador> lista = jugadores.buscarPorJuego(j.getId());
+        List<JugadorDTO> dtojugadores = lista.stream()
                 .map(JugadorDTO::de)
                 .toList();
-        return new JuegoDetalleDTO(j.getId(), j.getMazmorra(), dtojugadores, dtoceldas);
+        EstadoJuego estado = lista.isEmpty() ? EstadoJuego.JUGANDO : estadoDe(j, lista.get(0));
+        return new JuegoDetalleDTO(j.getId(), j.getMazmorra(), estado, dtojugadores, dtoceldas);
     }
 
     // PATCH /juegos/{idjuego}/jugadores/{idjugador}: aplica una acción del jugador.
@@ -137,9 +143,10 @@ public class JuegoService {
         Jugador jugador = jugadores.findById(new JugadorId(idjugador, idjuego))
                 .orElseThrow(() -> new NoEncontradoException("Jugador no encontrado"));
 
-        // Un jugador muerto ya no puede actuar.
-        if (jugador.getSalud() == null || jugador.getSalud() <= 0) {
-            return detalleJuego(idjuego);
+        // Partida terminada (muerte o victoria): no se admiten más turnos.
+        JuegoDetalleDTO actual = detalleJuego(idjuego);
+        if (actual.estado() != EstadoJuego.JUGANDO) {
+            return actual;
         }
 
         TipoAccion accion = leerAccion(codigo);
@@ -171,13 +178,102 @@ public class JuegoService {
         }
         var destino = elementosjuegos.findByJuegoAndPosxAndPosyAndPlanta(
                 jugador.getId().getJuego(), nx, ny, jugador.getPlanta());
+        // Fuera del mapa pintado no hay casilla: no se puede caminar.
+        if (destino.isEmpty()) {
+            return;
+        }
+        TipoElemento tipo = destino.get().getTipo();
         // No se atraviesan muros ni enemigos (para eso está atacar).
-        if (destino.isPresent() && (destino.get().getTipo() == TipoElemento.MURO
-                || esEnemigo(destino.get().getTipo()))) {
+        if (tipo == TipoElemento.MURO || esEnemigo(tipo)) {
             return;
         }
         jugador.setPosx(nx);
         jugador.setPosy(ny);
+
+        // Pisar ciertas casillas tiene efecto inmediato.
+        if (tipo == TipoElemento.COFRE) {
+            abrirCofre(jugador, destino.get());
+        } else if (tipo == TipoElemento.ESCALERA) {
+            bajarPlanta(jugador);
+        }
+    }
+
+    // Abre el cofre de la casilla, aplica sus objetos y deja la casilla como suelo.
+    private void abrirCofre(Jugador jugador, ElementoJuego casilla) {
+        cofresjuegos.findById(new ElementoJuegoId(casilla.getId(), casilla.getJuego()))
+                .ifPresent(cofre -> {
+                    for (String objeto : cofre.getObjetos()) {
+                        aplicarObjeto(jugador, objeto);
+                    }
+                    cofresjuegos.delete(cofre);
+                });
+        casilla.setTipo(TipoElemento.SUELO);
+        casilla.setSalud(1_000_000);
+        elementosjuegos.save(casilla);
+    }
+
+    // Catálogo de efectos del botín. Debe coincidir con objetos.js del frontend.
+    private static void aplicarObjeto(Jugador jugador, String objeto) {
+        if (objeto == null) {
+            return;
+        }
+        switch (objeto) {
+            case "pocion_vida" -> jugador.setSalud(
+                    Math.min(nvl(jugador.getSaludmax()), nvl(jugador.getSalud()) + 20));
+            case "anillo" -> {
+                // Sube la vida máxima y cura lo mismo.
+                jugador.setSaludmax(nvl(jugador.getSaludmax()) + 5);
+                jugador.setSalud(nvl(jugador.getSalud()) + 5);
+            }
+            case "pocion_fuerza" -> jugador.setAtaque(nvl(jugador.getAtaque()) + 2);
+            case "espada_corta" -> jugador.setAtaque(nvl(jugador.getAtaque()) + 3);
+            case "hacha_madera" -> jugador.setAtaque(nvl(jugador.getAtaque()) + 4);
+            case "escudo_madera" -> jugador.setDefensa(nvl(jugador.getDefensa()) + 2);
+            case "escudo_hierro" -> jugador.setDefensa(nvl(jugador.getDefensa()) + 4);
+            case "amuleto" -> jugador.setDefensa(nvl(jugador.getDefensa()) + 1);
+            default -> { /* objeto desconocido: se ignora */ }
+        }
+    }
+
+    // Baja una planta, apareciendo en su ENTRADA (o en la misma posición / primer suelo).
+    private void bajarPlanta(Jugador jugador) {
+        List<ElementoJuego> celdas = elementosjuegos.findByJuego(jugador.getId().getJuego());
+        int planta = jugador.getPlanta();
+        int siguiente = celdas.stream()
+                .mapToInt(ElementoJuego::getPlanta)
+                .filter(p -> p > planta)
+                .min()
+                .orElse(-1);
+        if (siguiente < 0) {
+            return; // no hay más plantas
+        }
+
+        var entrada = celdas.stream()
+                .filter(e -> e.getPlanta() == siguiente && e.getTipo() == TipoElemento.ENTRADA)
+                .findFirst();
+        if (entrada.isPresent()) {
+            jugador.setPosx(entrada.get().getPosx());
+            jugador.setPosy(entrada.get().getPosy());
+        } else {
+            boolean mismaPosicion = celdas.stream().anyMatch(e -> e.getPlanta() == siguiente
+                    && e.getPosx().equals(jugador.getPosx()) && e.getPosy().equals(jugador.getPosy())
+                    && e.getTipo() != TipoElemento.MURO);
+            if (!mismaPosicion) {
+                var libre = celdas.stream()
+                        .filter(e -> e.getPlanta() == siguiente && e.getTipo() == TipoElemento.SUELO)
+                        .findFirst();
+                if (libre.isEmpty()) {
+                    return;
+                }
+                jugador.setPosx(libre.get().getPosx());
+                jugador.setPosy(libre.get().getPosy());
+            }
+        }
+        jugador.setPlanta(siguiente);
+    }
+
+    private static int nvl(Integer valor) {
+        return valor == null ? 0 : valor;
     }
 
     private void atacar(Jugador jugador, int dx, int dy) {
@@ -217,7 +313,8 @@ public class JuegoService {
             int dy = jugador.getPosy() - enemigo.getPosy();
             int distancia = Math.abs(dx) + Math.abs(dy);
             if (distancia == 1) {
-                jugador.setSalud(Math.max(0, jugador.getSalud() - danoEnemigo(enemigo.getTipo())));
+                int dano = Math.max(1, danoEnemigo(enemigo.getTipo()) - nvl(jugador.getDefensa()));
+                jugador.setSalud(Math.max(0, jugador.getSalud() - dano));
             } else if (distancia <= RADIO_AGRO) {
                 moverEnemigo(enemigo, jugador, dx, dy);
             }
@@ -304,6 +401,34 @@ public class JuegoService {
     private Juego buscarJuego(Long idjuego) {
         return juegos.findById(idjuego)
                 .orElseThrow(() -> new NoEncontradoException("Juego no encontrado"));
+    }
+
+    // ---------- Condición de victoria/derrota ----------
+
+    private EstadoJuego estadoDe(Juego juego, Jugador jugador) {
+        if (jugador == null) {
+            return EstadoJuego.JUGANDO;
+        }
+        if (jugador.getSalud() == null || jugador.getSalud() <= 0) {
+            return EstadoJuego.DERROTA;
+        }
+        // Se gana al pisar la SALIDA o al limpiar todos los enemigos de la mazmorra.
+        if (enSalida(juego, jugador) || sinEnemigos(juego.getId())) {
+            return EstadoJuego.VICTORIA;
+        }
+        return EstadoJuego.JUGANDO;
+    }
+
+    private boolean enSalida(Juego juego, Jugador jugador) {
+        return elementosjuegos.findByJuegoAndPosxAndPosyAndPlanta(
+                juego.getId(), jugador.getPosx(), jugador.getPosy(), jugador.getPlanta())
+                .map(e -> e.getTipo() == TipoElemento.SALIDA)
+                .orElse(false);
+    }
+
+    private boolean sinEnemigos(Long idjuego) {
+        return elementosjuegos.findByJuego(idjuego).stream()
+                .noneMatch(e -> esEnemigo(e.getTipo()));
     }
 
     private static boolean esEnemigo(TipoElemento tipo) {

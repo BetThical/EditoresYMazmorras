@@ -26,6 +26,8 @@ public class Jugador {
     private Integer saludmax;
     @Column(name = "ataque", nullable = false)
     private Integer ataque;
+    @Column(name = "defensa", nullable = false)
+    private Integer defensa;
     @Column(name = "ultimaaccionintentada", nullable = false, length = 64)
     @Enumerated(EnumType.STRING)
     private TipoAccion ultimaaccionintentada;
@@ -77,6 +79,14 @@ public class Jugador {
 
     public void setAtaque(Integer ataque) {
         this.ataque = ataque;
+    }
+
+    public Integer getDefensa() {
+        return defensa;
+    }
+
+    public void setDefensa(Integer defensa) {
+        this.defensa = defensa;
     }
 
     public TipoAccion getUltimaaccionintentada() {

@@ -1,9 +1,8 @@
 package usc.etse.editoresymazmorras.dto;
 
-
 import java.util.List;
-import java.util.UUID;
+import usc.etse.editoresymazmorras.model.EstadoJuego;
 
-public record JuegoDetalleDTO(Long id, Long mazmorra, List<JugadorDTO> jugadores, List<CeldaJuegoDTO> celdasjuego) {
-
+public record JuegoDetalleDTO(Long id, Long mazmorra, EstadoJuego estado, List<JugadorDTO> jugadores,
+        List<CeldaJuegoDTO> celdasjuego) {
 }

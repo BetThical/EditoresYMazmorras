@@ -10,6 +10,7 @@ public enum TipoElemento {
     TRAMPA,
     ENTRADA,
     SALIDA,
+    ESCALERA,
     ZOMBI,
     GELATINA,
     BRUJO,
