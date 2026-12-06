@@ -12,7 +12,30 @@ const ANCHO = 15;   // celdas por fila
 const ALTO = 15;    // celdas por columna
 
 // Paleta: los tipos que existen en el backend (TipoElemento).
-const TIPOS = ["SUELO", "MURO", "PUERTA", "COFRE", "TRAMPA", "ENTRADA", "SALIDA"];
+// Tras las casillas básicas van los enemigos: familia (zombi/gelatina/brujo) x nivel.
+const TIPOS = [
+    "SUELO", "MURO", "PUERTA", "COFRE", "TRAMPA", "ENTRADA", "SALIDA",
+    "ZOMBI", "GELATINA", "BRUJO",
+    "ZOMBIBRONCE", "GELATINABRONCE", "BRUJOBRONCE",
+    "ZOMBIPLATA", "GELATINAPLATA", "BRUJOPLATA",
+    "ZOMBIORO", "GELATINAORO", "BRUJOORO",
+];
+
+// Nombres legibles para la paleta (el valor que se guarda es el enum del backend).
+const ETIQUETAS = {
+    ZOMBI: "Zombi",
+    GELATINA: "Gelatina",
+    BRUJO: "Brujo",
+    ZOMBIBRONCE: "Zombi bronce",
+    GELATINABRONCE: "Gelatina bronce",
+    BRUJOBRONCE: "Brujo bronce",
+    ZOMBIPLATA: "Zombi plata",
+    GELATINAPLATA: "Gelatina plata",
+    BRUJOPLATA: "Brujo plata",
+    ZOMBIORO: "Zombi oro",
+    GELATINAORO: "Gelatina oro",
+    BRUJOORO: "Brujo oro",
+};
 
 const COLORES = {
     VACIO: "#1a1c22",
@@ -183,7 +206,7 @@ window.addEventListener("mouseup", () => { ratonPulsado = false; });
 const paleta = document.getElementById("paleta");
 for (const tipo of [...TIPOS, "BORRAR"]) {
     const boton = document.createElement("button");
-    boton.textContent = tipo === "BORRAR" ? "🧹 Borrar" : tipo;
+    boton.textContent = tipo === "BORRAR" ? "🧹 Borrar" : (ETIQUETAS[tipo] || tipo);
     boton.className = "herramienta";
     boton.dataset.tipo = tipo;
     if (tipo !== "BORRAR") {

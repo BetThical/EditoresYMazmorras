@@ -14,6 +14,82 @@ function px(ctx, x, y, color, ancho = 1, alto = 1) {
     ctx.fillRect(x, y, ancho, alto);
 }
 
+// ---------- Enemigos ----------
+// Misma silueta por familia; el nivel (normal/bronce/plata/oro) cambia los colores.
+// El fondo imita el suelo para que la casilla siga pareciendo transitable.
+
+const FONDO_SUELO = "#4a4e5a";
+
+function pintorZombi(armadura) {
+    return (ctx) => {
+        px(ctx, 0, 0, FONDO_SUELO, 16, 16);
+        // piernas
+        px(ctx, 4, 11, "#3d5233", 3, 5);
+        px(ctx, 9, 11, "#3d5233", 3, 5);
+        // torso con la armadura del nivel
+        px(ctx, 3, 6, "#5f8f47", 10, 6);
+        px(ctx, 4, 7, armadura, 8, 4);
+        // brazos extendidos y manos
+        px(ctx, 0, 7, "#5f8f47", 4, 2);
+        px(ctx, 12, 7, "#5f8f47", 4, 2);
+        px(ctx, 0, 8, "#6aa84f", 2, 1);
+        px(ctx, 14, 8, "#6aa84f", 2, 1);
+        // cabeza con pelo, ojos rojos y boca
+        px(ctx, 4, 1, "#6aa84f", 8, 5);
+        px(ctx, 4, 1, "#3f5a33", 8, 1);
+        px(ctx, 5, 2, "#1f2e18", 2, 2);
+        px(ctx, 9, 2, "#1f2e18", 2, 2);
+        px(ctx, 5, 2, "#c0392b", 1, 1);
+        px(ctx, 9, 2, "#c0392b", 1, 1);
+        px(ctx, 6, 4, "#2a3d21", 4, 1);
+    };
+}
+
+function pintorGelatina(cuerpo, brillo) {
+    return (ctx) => {
+        px(ctx, 0, 0, FONDO_SUELO, 16, 16);
+        // masa gelatinosa
+        px(ctx, 4, 2, cuerpo, 8, 2);
+        px(ctx, 3, 4, cuerpo, 10, 2);
+        px(ctx, 2, 6, cuerpo, 12, 6);
+        px(ctx, 3, 12, cuerpo, 10, 2);
+        px(ctx, 5, 14, cuerpo, 6, 1);
+        // brillos húmedos
+        px(ctx, 5, 5, brillo, 2, 2);
+        px(ctx, 11, 10, brillo, 1, 1);
+        px(ctx, 9, 3, brillo, 1, 1);
+        // ojos saltones y boca
+        px(ctx, 6, 7, "#1a1c22", 2, 2);
+        px(ctx, 10, 7, "#1a1c22", 2, 2);
+        px(ctx, 6, 7, "#ffffff", 1, 1);
+        px(ctx, 10, 7, "#ffffff", 1, 1);
+        px(ctx, 7, 10, "#1a1c22", 3, 1);
+    };
+}
+
+function pintorBrujo(ribete, orbe) {
+    return (ctx) => {
+        px(ctx, 0, 0, FONDO_SUELO, 16, 16);
+        // túnica
+        px(ctx, 3, 6, "#5b3a8a", 10, 6);
+        px(ctx, 2, 12, "#5b3a8a", 12, 2);
+        px(ctx, 3, 14, "#4a2f73", 10, 1);
+        // capucha con la cara en sombra
+        px(ctx, 3, 1, "#6d46a8", 10, 6);
+        px(ctx, 5, 3, "#241a33", 6, 3);
+        px(ctx, 6, 4, orbe, 1, 1);
+        px(ctx, 9, 4, orbe, 1, 1);
+        // ribete y broche del nivel
+        px(ctx, 3, 10, ribete, 10, 1);
+        px(ctx, 4, 7, ribete, 2, 2);
+        // bastón con orbe
+        px(ctx, 13, 2, "#6b4a2a", 1, 12);
+        px(ctx, 12, 1, orbe, 3, 3);
+        px(ctx, 13, 2, "#ffffff", 1, 1);
+    };
+}
+
+
 // ---------- Sprites por tipo ----------
 
 const pintores = {
@@ -92,6 +168,22 @@ const pintores = {
         px(ctx, 6, 6, "#f2e2ff", 4, 4);
         for (const [x, y] of [[3, 3], [10, 6], [5, 11]]) px(ctx, x, y, "#7a3aa0");
     },
+
+    // ---------- Enemigos: familia x nivel ----------
+    ZOMBI: pintorZombi("#4f6b3e"),
+    ZOMBIBRONCE: pintorZombi("#b87333"),
+    ZOMBIPLATA: pintorZombi("#c0c7d0"),
+    ZOMBIORO: pintorZombi("#c9a227"),
+
+    GELATINA: pintorGelatina("#3fa796", "#7ee0c8"),
+    GELATINABRONCE: pintorGelatina("#b87333", "#e0a86a"),
+    GELATINAPLATA: pintorGelatina("#aab4c0", "#e9f0f7"),
+    GELATINAORO: pintorGelatina("#c9a227", "#f2e2a0"),
+
+    BRUJO: pintorBrujo("#8a5cc9", "#c08bff"),
+    BRUJOBRONCE: pintorBrujo("#b87333", "#ffb066"),
+    BRUJOPLATA: pintorBrujo("#cfd8e3", "#f2f7ff"),
+    BRUJOORO: pintorBrujo("#c9a227", "#ffe066"),
 };
 
 // Baking: cada sprite se pinta una única vez
