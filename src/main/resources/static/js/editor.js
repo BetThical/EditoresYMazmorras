@@ -6,6 +6,11 @@ import { sellarSprite, sprites } from "./sprites.js";
 import { OBJETOS, descripcion } from "./objetos.js";
 import { nombre } from "./tipos.js";
 
+// Sin JWT no se puede editar; volver al login.
+if (!api.estaIdentificado()) {
+    location.replace("/");
+}
+
 // ---------- Constantes ----------
 
 const TAM_CELDA = 32;

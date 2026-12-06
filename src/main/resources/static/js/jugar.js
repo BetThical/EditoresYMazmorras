@@ -281,7 +281,7 @@ document.getElementById("formJuego").addEventListener("submit", async (ev) => {
         return;
     }
     try {
-        mostrarPartida(await api.crearJuego(mazmorra, usuario));
+        mostrarPartida(await api.crearJuego(mazmorra));
     } catch (e) {
         errorInicio.textContent = e.message;
     }
@@ -297,10 +297,23 @@ document.getElementById("salir").addEventListener("click", () => {
     mensaje("");
 });
 
-// Si no hay usuario, no se puede jugar: volver al alta.
-if (!usuarioId()) {
-    location.href = "/";
-} else {
+// Si no hay sesión JWT, no se puede jugar: volver al login.
+async function arrancar() {
+    if (!api.estaIdentificado()) {
+        location.replace("/");
+        return;
+    }
+    // Puede haber token sin usuarioId si la sesión se restauró en otra página.
+    if (!usuarioId()) {
+        try {
+            const usuario = await api.me();
+            localStorage.setItem("usuarioId", usuario.id);
+        } catch {
+            location.replace("/");
+            return;
+        }
+    }
+
     const params = new URLSearchParams(location.search);
     if (params.get("mazmorra")) {
         document.getElementById("idMazmorra").value = params.get("mazmorra");
@@ -312,3 +325,5 @@ if (!usuarioId()) {
             .catch((e) => mensaje(e.message, true));
     }
 }
+
+arrancar();

@@ -1,32 +1,122 @@
-// Capa única de comunicación con la API. Único sitio que sabe dónde están los endpoints
-// y cómo se pass la identidad (cabecera X-Usuario-Id guardada en localStorage por el alta).
+// Capa única de comunicación con la API. Gestiona el JWT (Authorization: Bearer),
+// el refresh token y el usuario actual; ninguna otra parte del frontend habla HTTP.
 
-function usuarioId() {
-    return localStorage.getItem("usuarioId");
+const CLAVE_ACCESO = "accessToken";
+const CLAVE_REFRESH = "refreshToken";
+const CLAVE_USUARIO = "usuarioId";
+
+function tokenAcceso() {
+    return localStorage.getItem(CLAVE_ACCESO);
 }
 
-async function peticion(url, opciones = {}) {
-    const res = await fetch(url, {
-        ...opciones,
-        headers: {
-            "Content-Type": "application/json",
-            "X-Usuario-Id": usuarioId() || "",
-            ...opciones.headers,
-        },
-    });
+function tokenRefresh() {
+    return localStorage.getItem(CLAVE_REFRESH);
+}
+
+function guardarTokens(datos) {
+    localStorage.setItem(CLAVE_ACCESO, datos.token);
+    localStorage.setItem(CLAVE_REFRESH, datos.refreshToken);
+}
+
+function limpiarSesion() {
+    localStorage.removeItem(CLAVE_ACCESO);
+    localStorage.removeItem(CLAVE_REFRESH);
+    localStorage.removeItem(CLAVE_USUARIO);
+}
+
+// Evita lanzar varios /auth/refresh a la vez si varias peticiones reciben 401.
+let refrescoEnCurso = null;
+
+function refrescarSesion() {
+    const refresh = tokenRefresh();
+    if (!refresh) return Promise.resolve(false);
+    if (!refrescoEnCurso) {
+        refrescoEnCurso = fetch("/auth/refresh", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ refreshToken: refresh }),
+        })
+            .then(async (res) => {
+                if (!res.ok) return false;
+                guardarTokens(await res.json());
+                return true;
+            })
+            .catch(() => false)
+            .finally(() => { refrescoEnCurso = null; });
+    }
+    return refrescoEnCurso;
+}
+
+function sesionCaducada() {
+    limpiarSesion();
+    const publica = location.pathname === "/" || location.pathname === "/index.html";
+    if (!publica) {
+        location.href = "/";
+    }
+}
+
+async function peticion(url, opciones = {}, reintentar = true) {
+    const cabeceras = { "Content-Type": "application/json", ...opciones.headers };
+    if (tokenAcceso()) {
+        cabeceras.Authorization = `Bearer ${tokenAcceso()}`;
+    }
+
+    const res = await fetch(url, { ...opciones, headers: cabeceras });
+
+    // Access token caducado: se intenta renovar una sola vez.
+    if (res.status === 401 && reintentar) {
+        if (await refrescarSesion()) {
+            return peticion(url, opciones, false);
+        }
+        sesionCaducada();
+    }
+
     if (!res.ok) {
         const cuerpo = await res.json().catch(() => ({}));
-        throw new Error(cuerpo.message || cuerpo.error || `Error ${res.status}`);
+        throw new Error(cuerpo.error || cuerpo.message || `Error ${res.status}`);
     }
     return res.status === 204 ? null : res.json();
 }
 
 export const api = {
-    estaIdentificado: () => !!usuarioId(),
+    estaIdentificado: () => !!tokenAcceso(),
+    usuarioId: () => localStorage.getItem(CLAVE_USUARIO),
+    guardarUsuarioId: (id) => localStorage.setItem(CLAVE_USUARIO, id),
+    limpiarSesion,
 
-    crearUsuario: (nombre) =>
-        peticion("/usuarios", { method: "POST", body: JSON.stringify({ nombre }) }),
+    // --- Autenticación (sin reintento: un 401 aquí son credenciales malas) ---
+    registro: (username, email, password) =>
+        peticion("/auth/rexistro", {
+            method: "POST",
+            body: JSON.stringify({ username, email, password }),
+        }, false),
 
+    login: async (username, password) => {
+        const datos = await peticion("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ username, password }),
+        }, false);
+        guardarTokens(datos);
+        return datos;
+    },
+
+    me: () => peticion("/auth/me"),
+
+    logout: async () => {
+        const refresh = tokenRefresh();
+        try {
+            if (refresh) {
+                await peticion("/auth/logout", {
+                    method: "POST",
+                    body: JSON.stringify({ refreshToken: refresh }),
+                }, false);
+            }
+        } finally {
+            limpiarSesion();
+        }
+    },
+
+    // --- Editor ---
     crearMazmorra: (nombre) =>
         peticion("/mazmorras", { method: "POST", body: JSON.stringify({ nombre }) }),
 
@@ -44,11 +134,9 @@ export const api = {
             body: JSON.stringify({ valor }),
         }),
 
-    crearJuego: (mazmorra, usuario) =>
-        peticion("/juegos", {
-            method: "POST",
-            body: JSON.stringify({ mazmorra, usuario }),
-        }),
+    // --- Juego ---
+    crearJuego: (mazmorra) =>
+        peticion("/juegos", { method: "POST", body: JSON.stringify({ mazmorra }) }),
 
     getJuego: (id) => peticion(`/juegos/${id}`),
 
