@@ -6,7 +6,6 @@
 export const OBJETOS = [
     { id: "pocion_vida", icono: "🧪", nombre: "Poción de vida", vida: 20 },
     { id: "pocion_fuerza", icono: "💪", nombre: "Poción de fuerza", ataque: 2 },
-    { id: "pocion_velocidad", icono: "⚡", nombre: "Poción de velocidad", velocidad: 1 },
     { id: "espada_corta", icono: "🗡️", nombre: "Espada corta", ataque: 3 },
     { id: "hacha_madera", icono: "🪓", nombre: "Hacha de madera", ataque: 4 },
     { id: "escudo_madera", icono: "🛡️", nombre: "Escudo de madera", defensa: 2 },
