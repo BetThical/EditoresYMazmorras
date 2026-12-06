@@ -4,10 +4,10 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-// Una casilla del mapa (tabla elementomazmorra).
-// Clave = mazmorra + coordenadas (x, y, planta); el botín va aparte en cofre.
+// Botín de un cofre dentro de una partida (tabla cofrejuego).
+// Comparte PK con su casilla de elementojuego: (id, juego).
 @Entity
-@Table(name = "elementojuego")
+@Table(name = "cofrejuego")
 @IdClass(ElementoJuegoId.class)
 public class CofreJuego {
 

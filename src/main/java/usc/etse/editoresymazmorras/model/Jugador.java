@@ -2,9 +2,15 @@ package usc.etse.editoresymazmorras.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 
-import java.util.UUID;
-
+// Estado de un jugador dentro de una partida (tabla jugador).
+// PK compuesta: (usuario, juego) -> un jugador por partida.
+@Entity
+@Table(name = "jugador")
 public class Jugador {
     @EmbeddedId
     private JugadorId id;
@@ -20,7 +26,8 @@ public class Jugador {
     private Integer saludmax;
     @Column(name = "ataque", nullable = false)
     private Integer ataque;
-    @Column(name = "ultimaaccionintentada", nullable = false)
+    @Column(name = "ultimaaccionintentada", nullable = false, length = 64)
+    @Enumerated(EnumType.STRING)
     private TipoAccion ultimaaccionintentada;
     public JugadorId getId() {
         return id;

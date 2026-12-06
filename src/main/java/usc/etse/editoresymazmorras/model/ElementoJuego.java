@@ -2,15 +2,15 @@ package usc.etse.editoresymazmorras.model;
 
 import jakarta.persistence.*;
 
-// Una casilla del mapa (tabla elementomazmorra).
-// Clave = mazmorra + coordenadas (x, y, planta); el botín va aparte en cofre.
+// Una casilla del mapa de una partida (tabla elementojuego).
+// PK compuesta (id, juego): el id sale de la secuencia elementojuego_id_seq
+// y se asigna en el servicio (las claves compuestas no admiten @GeneratedValue).
 @Entity
 @Table(name = "elementojuego")
 @IdClass(ElementoJuegoId.class)
 public class ElementoJuego {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
 
