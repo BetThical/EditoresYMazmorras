@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
 import usc.etse.editoresymazmorras.dto.*;
 import usc.etse.editoresymazmorras.service.JuegoService;
 import usc.etse.editoresymazmorras.service.MazmorraService;
@@ -26,7 +27,8 @@ public class JuegoController {
         return ResponseEntity.ok().body(detalle);
     }
     @PatchMapping("/{idjuego}/jugadores/{idjugador}")
-    public ResponseEntity<JugadorDTO> modificarJugador(@RequestBody(required = false) JuegoInicioDTO body) {
-        //TODO
+    public ResponseEntity<JuegoDetalleDTO> modificarJugador(@PathVariable Long idjuego, @PathVariable String idjugador,@RequestBody(required = false) JsonNode codigo) {
+        JuegoDetalleDTO detalle = juegos.modificarJugador(codigo,idjuego,UUID.fromString(idjugador));
+        return ResponseEntity.ok().body(detalle);
     }
 }
