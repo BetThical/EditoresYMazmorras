@@ -16,12 +16,17 @@ public class JuegoController {
         this.juegos = juegos;
     }
     @PostMapping
-    public ResponseEntity<JuegoDTO> anadirJuego(@RequestBody(required = false) JuegoInicioDTO body) {
-        JuegoDTO creado = juegos.anadirJuego(body);
+    public ResponseEntity<JuegoDetalleDTO> anadirJuego(@RequestBody(required = false) JuegoInicioDTO body) {
+        JuegoDetalleDTO creado = juegos.anadirJuego(body);
         return ResponseEntity.created(URI.create("/juegos/" + creado.id())).body(creado);
     }
+    @GetMapping("/{idjuego}")
+    public ResponseEntity<JuegoDetalleDTO> detalleJugador(@PathVariable Long idjuego) {
+        JuegoDetalleDTO detalle = juegos.detalleJuego(idjuego);
+        return ResponseEntity.ok().body(detalle);
+    }
     @PatchMapping("/{idjuego}/jugadores/{idjugador}")
-    public ResponseEntity<JugadorDTO> anadirJuego(@RequestBody(required = false) JuegoInicioDTO body) {
+    public ResponseEntity<JugadorDTO> modificarJugador(@RequestBody(required = false) JuegoInicioDTO body) {
         JuegoDTO creado = juegos.anadirJuego(body);
         return ResponseEntity.created(URI.create("/juegos/" + creado.id())).body(creado);
     }
