@@ -266,7 +266,8 @@ document.getElementById("nueva").addEventListener("click", async () => {
         // estado limpio: mapa vacío listo para pintar
         estado.plantas = [nuevaPlanta()];
         estado.plantaActual = 0;
-        history.replaceState(null, "", `?id=${mazmorra.id}`);        mensajeOk(`Mazmorra #${mazmorra.id} creada. ¡Pinta!`);
+        history.replaceState(null, "", `?id=${mazmorra.id}`);
+        mensajeOk(`Mazmorra #${mazmorra.id} creada. ¡Pinta!`);
         dibujar();
     } catch (ev) { mostrarError(ev); }
 });
@@ -276,7 +277,8 @@ document.getElementById("cargar").addEventListener("click", async () => {
     if (!id) return;
     try {
         desdeDetalle(await api.getMazmorra(id));
-        history.replaceState(null, "", `?id=${id}`);    } catch (ev) { mostrarError(ev); }
+        history.replaceState(null, "", `?id=${id}`);
+    } catch (ev) { mostrarError(ev); }
     dibujar();
 });
 
@@ -293,6 +295,6 @@ document.getElementById("guardar").addEventListener("click", async () => {
 // Si la URL trae ?id=..., cargar esa mazmorra directamente.
 const params = new URLSearchParams(location.search);
 if (params.get("id")) {
-    api.getMazmorra(params.get("id")).then(desdeDetalle).catch(rayarError).finally(dibujar);
+    api.getMazmorra(params.get("id")).then(desdeDetalle).catch(mostrarError).finally(dibujar);
 }
 dibujar();
