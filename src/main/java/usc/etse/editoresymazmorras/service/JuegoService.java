@@ -21,6 +21,9 @@ public class JuegoService {
     // Tamaño de la rejilla del editor (ANCHO/ALTO en editor.js).
     private static final int TAM_MAPA = 15;
 
+    // Distancia (Manhattan) a la que un enemigo detecta al jugador y empieza a perseguirlo.
+    private static final int RADIO_AGRO = 8;
+
     private final JuegoRepository juegos;
     private final ElementoJuegoRepository elementosjuegos;
     private final CofreJuegoRepository cofresjuegos;
@@ -117,12 +120,18 @@ public class JuegoService {
         return new JuegoDetalleDTO(j.getId(), j.getMazmorra(), dtojugadores, dtoceldas);
     }
 
-    // PATCH /juegos/{idjuego}/jugadores/{idjugador}: aplica una acción y devuelve el estado.
+    // PATCH /juegos/{idjuego}/jugadores/{idjugador}: aplica una acción del jugador.
+    // Un PATCH = un turno: después de la acción del jugador actúan los enemigos.
     @Transactional
     public JuegoDetalleDTO modificarJugador(JsonNode codigo, Long idjuego, UUID idjugador) {
         buscarJuego(idjuego);
         Jugador jugador = jugadores.findById(new JugadorId(idjugador, idjuego))
                 .orElseThrow(() -> new NoEncontradoException("Jugador no encontrado"));
+
+        // Un jugador muerto ya no puede actuar.
+        if (jugador.getSalud() == null || jugador.getSalud() <= 0) {
+            return detalleJuego(idjuego);
+        }
 
         TipoAccion accion = leerAccion(codigo);
         jugador.setUltimaaccionintentada(accion);
@@ -135,8 +144,10 @@ public class JuegoService {
             case ATD -> atacar(jugador, 0, 1);
             case ATL -> atacar(jugador, -1, 0);
             case ATR -> atacar(jugador, 1, 0);
-            case NADA -> { /* sin efecto */ }
+            case NADA -> { /* esperar también consume turno */ }
         }
+
+        turnoEnemigos(jugador);
         jugadores.save(jugador);
         return detalleJuego(idjuego);
     }
@@ -172,11 +183,95 @@ public class JuegoService {
         int ataque = jugador.getAtaque() == null ? 1 : jugador.getAtaque();
         int salud = (enemigo.getSalud() == null ? 0 : enemigo.getSalud()) - ataque;
         if (salud <= 0) {
-            elementosjuegos.delete(enemigo);
+            // Al morir deja suelo libre (el mapa siempre guarda un tipo por casilla).
+            enemigo.setTipo(TipoElemento.SUELO);
+            enemigo.setSalud(1_000_000);
         } else {
             enemigo.setSalud(salud);
-            elementosjuegos.save(enemigo);
         }
+        elementosjuegos.save(enemigo);
+    }
+
+    // ---------- Turno de los enemigos ----------
+
+    // Un turno del jugador va seguido del turno de todos los enemigos de su planta:
+    // si están al lado atacan; si están dentro del radio de agro, dan un paso hacia él.
+    private void turnoEnemigos(Jugador jugador) {
+        List<ElementoJuego> enemigos = elementosjuegos.findByJuego(jugador.getId().getJuego()).stream()
+                .filter(e -> e.getPlanta().equals(jugador.getPlanta()) && esEnemigo(e.getTipo()))
+                .toList();
+        for (ElementoJuego enemigo : enemigos) {
+            if (jugador.getSalud() <= 0) {
+                break;
+            }
+            int dx = jugador.getPosx() - enemigo.getPosx();
+            int dy = jugador.getPosy() - enemigo.getPosy();
+            int distancia = Math.abs(dx) + Math.abs(dy);
+            if (distancia == 1) {
+                jugador.setSalud(Math.max(0, jugador.getSalud() - danoEnemigo(enemigo.getTipo())));
+            } else if (distancia <= RADIO_AGRO) {
+                moverEnemigo(enemigo, jugador, dx, dy);
+            }
+        }
+    }
+
+    // Se acerca un paso, priorizando el eje en el que hay más distancia.
+    private void moverEnemigo(ElementoJuego enemigo, Jugador jugador, int dx, int dy) {
+        int px = Integer.signum(dx);
+        int py = Integer.signum(dy);
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            if (!moverA(enemigo, jugador, px, 0)) {
+                moverA(enemigo, jugador, 0, py);
+            }
+        } else {
+            if (!moverA(enemigo, jugador, 0, py)) {
+                moverA(enemigo, jugador, px, 0);
+            }
+        }
+    }
+
+    private boolean moverA(ElementoJuego enemigo, Jugador jugador, int dx, int dy) {
+        if (dx == 0 && dy == 0) {
+            return false;
+        }
+        int nx = enemigo.getPosx() + dx;
+        int ny = enemigo.getPosy() + dy;
+        if (nx < 0 || ny < 0 || nx >= TAM_MAPA || ny >= TAM_MAPA) {
+            return false;
+        }
+        // El jugador no es un elemento del mapa: nunca se pisa su casilla.
+        if (nx == jugador.getPosx() && ny == jugador.getPosy()) {
+            return false;
+        }
+        var destino = elementosjuegos.findByJuegoAndPosxAndPosyAndPlanta(
+                enemigo.getJuego(), nx, ny, enemigo.getPlanta());
+        // Solo se pisa suelo libre: el mapa guarda un único tipo por casilla.
+        if (destino.isEmpty() || destino.get().getTipo() != TipoElemento.SUELO) {
+            return false;
+        }
+        // Mover la entidad cambiaría (x,y) y chocaría con la UNIQUE de posición:
+        // se intercambian los tipos de casilla (enemigo <-> suelo).
+        ElementoJuego suelo = destino.get();
+        TipoElemento tipoEnemigo = enemigo.getTipo();
+        Integer saludEnemigo = enemigo.getSalud();
+        suelo.setTipo(tipoEnemigo);
+        suelo.setSalud(saludEnemigo);
+        enemigo.setTipo(TipoElemento.SUELO);
+        enemigo.setSalud(1_000_000);
+        elementosjuegos.save(suelo);
+        elementosjuegos.save(enemigo);
+        return true;
+    }
+
+    // Daño por golpe según la familia y el nivel del enemigo.
+    private static int danoEnemigo(TipoElemento tipo) {
+        return switch (tipo) {
+            case ZOMBI, GELATINA, BRUJO -> 1;
+            case ZOMBIBRONCE, GELATINABRONCE, BRUJOBRONCE -> 2;
+            case ZOMBIPLATA, GELATINAPLATA, BRUJOPLATA -> 3;
+            case ZOMBIORO, GELATINAORO, BRUJOORO -> 4;
+            default -> 0;
+        };
     }
 
     // El cuerpo puede ser el nombre de la acción ("MOVU") o {"accion": "MOVU"}.
