@@ -13,3 +13,8 @@ spring:
         default_schema: public
 server:
   port: 8081
+
+app:
+  jwt:
+    # Clave local HS256; debe tener al menos 32 caracteres.
+    secret: ${APP_JWT_SECRET:editoresymazmorras-clave-local-de-desarrollo-2026}

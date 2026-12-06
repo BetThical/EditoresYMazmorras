@@ -216,11 +216,21 @@ ALTER SEQUENCE public.mazmorra_id_seq OWNED BY public.mazmorra.id;
 
 CREATE TABLE public.usuario (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    nombre character varying(32) NOT NULL
+    nombre character varying(32) NOT NULL,
+    username character varying(32) NOT NULL,
+    email character varying(128) NOT NULL,
+    password_hash character varying(60) NOT NULL,
+    activo boolean DEFAULT true NOT NULL
 );
 
 
 ALTER TABLE public.usuario OWNER TO postgres;
+
+ALTER TABLE ONLY public.usuario
+    ADD CONSTRAINT usuario_username_key UNIQUE (username);
+
+ALTER TABLE ONLY public.usuario
+    ADD CONSTRAINT usuario_email_key UNIQUE (email);
 
 --
 -- TOC entry 226 (class 1259 OID 16530)
@@ -355,6 +365,36 @@ ALTER TABLE ONLY public.mazmorra
 
 ALTER TABLE ONLY public.usuario
     ADD CONSTRAINT usuario_pkey PRIMARY KEY (id);
+
+CREATE TABLE public.usuario_roles (
+    usuario_id uuid NOT NULL,
+    rol character varying(32) NOT NULL
+);
+
+ALTER TABLE public.usuario_roles OWNER TO minitienda;
+
+ALTER TABLE ONLY public.usuario_roles
+    ADD CONSTRAINT usuario_roles_pkey PRIMARY KEY (usuario_id, rol);
+
+ALTER TABLE ONLY public.usuario_roles
+    ADD CONSTRAINT usuario_roles_usuario_fk FOREIGN KEY (usuario_id)
+    REFERENCES public.usuario(id) ON DELETE CASCADE;
+
+CREATE TABLE public.refresh_token (
+    token character varying(36) NOT NULL,
+    usuario_id uuid NOT NULL,
+    data_expiracion timestamp with time zone NOT NULL,
+    revogado boolean DEFAULT false NOT NULL
+);
+
+ALTER TABLE public.refresh_token OWNER TO minitienda;
+
+ALTER TABLE ONLY public.refresh_token
+    ADD CONSTRAINT refresh_token_pkey PRIMARY KEY (token);
+
+ALTER TABLE ONLY public.refresh_token
+    ADD CONSTRAINT refresh_token_usuario_fk FOREIGN KEY (usuario_id)
+    REFERENCES public.usuario(id) ON DELETE CASCADE;
 
 
 --

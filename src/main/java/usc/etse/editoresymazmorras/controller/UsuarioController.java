@@ -1,18 +1,20 @@
 package usc.etse.editoresymazmorras.controller;
 
-import java.net.URI;
 import java.util.UUID;
-
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import usc.etse.editoresymazmorras.dto.CrearUsuarioDTO;
-import usc.etse.editoresymazmorras.dto.UsuarioDTO;
-import usc.etse.editoresymazmorras.exception.NoEncontradoException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import usc.etse.editoresymazmorras.service.UsuarioService;
 
-// Capa HTTP de usuarios: solo recibe el DTO, delega en el servicio y devuelve un DTO.
+// La creación de cuentas vive en /auth/rexistro; aquí solo queda el borrado
+// de la propia cuenta (protegido por JWT).
 @RestController
 @RequestMapping("/usuarios")
+@PreAuthorize("hasRole('USER')")
 public class UsuarioController {
 
     private final UsuarioService usuarios;
@@ -21,20 +23,9 @@ public class UsuarioController {
         this.usuarios = usuarios;
     }
 
-    @PostMapping
-    public ResponseEntity<UsuarioDTO> anadirUsuario(@RequestBody(required = false) CrearUsuarioDTO body) {
-        UsuarioDTO creado = usuarios.anadirUsuario(body);
-        return ResponseEntity.created(URI.create("/usuarios/" + creado.id())).body(creado);
-    }
-
     @DeleteMapping("/{id}")
-    public ResponseEntity<UsuarioDTO> eliminarUsuario(@PathVariable String id) {
-        try {
-            usuarios.eliminarUsuario(UUID.fromString(id));
-        }
-        catch(NoEncontradoException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Void> eliminarUsuario(@PathVariable UUID id, Authentication auth) {
+        usuarios.eliminarUsuario(id, auth.getName());
         return ResponseEntity.noContent().build();
     }
 }

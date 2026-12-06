@@ -45,11 +45,11 @@ public class JuegoService {
     // POST /juegos: clona el mapa de la mazmorra como estado inicial de la partida
     // y coloca al jugador en la casilla ENTRADA (o en 0,0 si no hay ninguna).
     @Transactional
-    public JuegoDetalleDTO anadirJuego(JuegoInicioDTO body) {
+    public JuegoDetalleDTO anadirJuego(JuegoInicioDTO body, String username) {
         if (body == null || body.mazmorra() == null) {
             throw new PeticionInvalidaException("mazmorra obligatoria");
         }
-        UUID usuario = usuarios.exigirUsuario(body.usuario());
+        UUID usuario = usuarios.exigirUsuario(username);
         MazmorraDetalleDTO detalle = mazmorraService.detalle(body.mazmorra());
 
         Juego j = new Juego();

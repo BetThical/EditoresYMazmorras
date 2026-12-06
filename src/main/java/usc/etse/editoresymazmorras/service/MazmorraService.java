@@ -54,8 +54,8 @@ public class MazmorraService {
 
     // Alta de mazmorra vacía (sin mapa): el mapa se guarda después con guardarMapa.
     @Transactional
-    public MazmorraDTO crear(UUID usuarioId, CrearMazmorraDTO body) {
-        UUID creador = usuarios.exigirUsuario(usuarioId);
+    public MazmorraDTO crear(String username, CrearMazmorraDTO body) {
+        UUID creador = usuarios.exigirUsuario(username);
         if (body == null || body.nombre() == null || body.nombre().isBlank()
                 || body.nombre().trim().length() > NOMBRE_MAX) {
             throw new PeticionInvalidaException("nombre obligatorio (1-64 caracteres)");
@@ -75,9 +75,9 @@ public class MazmorraService {
 
     // Reemplaza el mapa entero: borra casillas/cofres viejos y guarda los nuevos en una transacción.
     @Transactional
-    public MazmorraDetalleDTO guardarMapa(Long id, UUID usuarioId, GuardarMapaDTO body) {
+    public MazmorraDetalleDTO guardarMapa(Long id, String username, GuardarMapaDTO body) {
         Mazmorra m = buscar(id);
-        UUID usuario = usuarios.exigirUsuario(usuarioId);
+        UUID usuario = usuarios.exigirUsuario(username);
         // Solo el creador puede editar (el frontend ocultará el editor al resto).
         if (!m.getCreador().equals(usuario)) {
             throw new ProhibidoException("Solo el creador puede editar");
@@ -118,9 +118,9 @@ public class MazmorraService {
 
     // Emite o cambia mi voto (+1/-1): idempotente en efecto, un voto por usuario.
     @Transactional
-    public MazmorraDTO votar(Long id, UUID usuarioId, VotarDTO body) {
+    public MazmorraDTO votar(Long id, String username, VotarDTO body) {
         Mazmorra m = buscar(id);
-        UUID usuario = usuarios.exigirUsuario(usuarioId);
+        UUID usuario = usuarios.exigirUsuario(username);
         if (body == null || body.valor() == null || (body.valor() != 1 && body.valor() != -1)) {
             throw new PeticionInvalidaException("valor debe ser 1 o -1");
         }

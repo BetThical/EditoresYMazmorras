@@ -1,8 +1,6 @@
 package usc.etse.editoresymazmorras.dto;
 
-
-import java.util.UUID;
-
-public record JuegoInicioDTO(Long id, Long mazmorra, UUID usuario) {
-
+// Cuerpo de POST /juegos: la mazmorra que se quiere jugar.
+// El usuario sale del JWT, no del cuerpo.
+public record JuegoInicioDTO(Long mazmorra) {
 }

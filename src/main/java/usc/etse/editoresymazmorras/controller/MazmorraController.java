@@ -1,14 +1,14 @@
 package usc.etse.editoresymazmorras.controller;
 
 import java.net.URI;
-import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import usc.etse.editoresymazmorras.dto.CrearMazmorraDTO;
@@ -19,9 +19,11 @@ import usc.etse.editoresymazmorras.dto.VotarDTO;
 import usc.etse.editoresymazmorras.service.MazmorraService;
 
 // Capa HTTP: recibe DTOs, delega en el servicio y devuelve DTOs.
-// Errores (401/403/404/400) los pone ApiExceptionHandler a partir de las excepciones del servicio.
+// El usuario autenticado llega en el Authentication que rellena Spring Security
+// a partir del JWT (subject = username).
 @RestController
 @RequestMapping("/mazmorras")
+@PreAuthorize("hasRole('USER')")
 public class MazmorraController {
 
     private final MazmorraService mazmorras;
@@ -31,10 +33,9 @@ public class MazmorraController {
     }
 
     @PostMapping
-    public ResponseEntity<MazmorraDTO> crear(
-            @RequestHeader(value = "X-Usuario-Id", required = false) UUID usuarioId,
+    public ResponseEntity<MazmorraDTO> crear(Authentication auth,
             @RequestBody(required = false) CrearMazmorraDTO body) {
-        MazmorraDTO creada = mazmorras.crear(usuarioId, body);
+        MazmorraDTO creada = mazmorras.crear(auth.getName(), body);
         return ResponseEntity.created(URI.create("/mazmorras/" + creada.id())).body(creada);
     }
 
@@ -44,18 +45,14 @@ public class MazmorraController {
     }
 
     @PutMapping("/{id}/mapa")
-    public MazmorraDetalleDTO guardarMapa(
-            @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) UUID usuarioId,
+    public MazmorraDetalleDTO guardarMapa(@PathVariable Long id, Authentication auth,
             @RequestBody(required = false) GuardarMapaDTO body) {
-        return mazmorras.guardarMapa(id, usuarioId, body);
+        return mazmorras.guardarMapa(id, auth.getName(), body);
     }
 
     @PostMapping("/{id}/votos")
-    public MazmorraDTO votar(
-            @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) UUID usuarioId,
+    public MazmorraDTO votar(@PathVariable Long id, Authentication auth,
             @RequestBody(required = false) VotarDTO body) {
-        return mazmorras.votar(id, usuarioId, body);
+        return mazmorras.votar(id, auth.getName(), body);
     }
 }
