@@ -4,6 +4,7 @@
 import { api } from "./api.js";
 import { sellarSprite, sprites } from "./sprites.js";
 import { OBJETOS, descripcion } from "./objetos.js";
+import { nombre } from "./tipos.js";
 
 // ---------- Constantes ----------
 
@@ -20,22 +21,6 @@ const TIPOS = [
     "ZOMBIPLATA", "GELATINAPLATA", "BRUJOPLATA",
     "ZOMBIORO", "GELATINAORO", "BRUJOORO",
 ];
-
-// Nombres legibles para la paleta (el valor que se guarda es el enum del backend).
-const ETIQUETAS = {
-    ZOMBI: "Zombi",
-    GELATINA: "Gelatina",
-    BRUJO: "Brujo",
-    ZOMBIBRONCE: "Zombi bronce",
-    GELATINABRONCE: "Gelatina bronce",
-    BRUJOBRONCE: "Brujo bronce",
-    ZOMBIPLATA: "Zombi plata",
-    GELATINAPLATA: "Gelatina plata",
-    BRUJOPLATA: "Brujo plata",
-    ZOMBIORO: "Zombi oro",
-    GELATINAORO: "Gelatina oro",
-    BRUJOORO: "Brujo oro",
-};
 
 const COLORES = {
     VACIO: "#1a1c22",
@@ -206,7 +191,7 @@ window.addEventListener("mouseup", () => { ratonPulsado = false; });
 const paleta = document.getElementById("paleta");
 for (const tipo of [...TIPOS, "BORRAR"]) {
     const boton = document.createElement("button");
-    boton.textContent = tipo === "BORRAR" ? "🧹 Borrar" : (ETIQUETAS[tipo] || tipo);
+    boton.textContent = tipo === "BORRAR" ? "🧹 Borrar" : nombre(tipo);
     boton.className = "herramienta";
     boton.dataset.tipo = tipo;
     if (tipo !== "BORRAR") {
@@ -311,6 +296,16 @@ document.getElementById("guardar").addEventListener("click", async () => {
         await api.guardarMapa(estado.id, aCeldasDTO());
         mensajeOk("Mapa guardado ✅");
     } catch (ev) { mostrarError(ev); }
+});
+
+// Atajo al modo jugar con la mazmorra actual (se juega la versión guardada).
+document.getElementById("jugar").addEventListener("click", (ev) => {
+    if (!estado.id) {
+        ev.preventDefault();
+        mostrarError(new Error("Crea o carga una mazmorra primero."));
+        return;
+    }
+    ev.currentTarget.href = `jugar.html?mazmorra=${estado.id}`;
 });
 
 // ---------- Arranque ----------

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jugar — Editores y Mazmorras</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header>
+        <a href="/">← Volver</a>
+        <h1>Jugar</h1>
+        <span id="mensaje"></span>
+    </header>
+
+    <main id="juego">
+        <!-- Pantalla de inicio: elegir mazmorra -->
+        <section id="inicio">
+            <h2>Elige una mazmorra</h2>
+            <p class="ayuda">Introduce el id de la mazmorra que quieres jugar.</p>
+            <form id="formJuego">
+                <input id="idMazmorra" type="number" min="1" placeholder="Id de mazmorra" required>
+                <button type="submit">Empezar partida</button>
+            </form>
+            <p id="errorInicio" class="error"></p>
+        </section>
+
+        <!-- Partida en curso -->
+        <section id="partida" class="oculto">
+            <canvas id="lienzoJuego"></canvas>
+            <aside id="panelJuego">
+                <div id="hud">
+                    <p>Vida <b id="vida">-</b></p>
+                    <p>Ataque <b id="ataque">-</b></p>
+                    <p>Planta <b id="planta">-</b></p>
+                    <p>Enemigos <b id="enemigos">-</b></p>
+                </div>
+                <p class="ayuda">
+                    Flechas o WASD: moverte. Camina contra un enemigo para atacarlo.
+                    Espacio: esperar un turno.
+                </p>
+                <p id="infoCelda" class="info"></p>
+                <p id="turno" class="oculto">Turno en curso…</p>
+                <p class="ayuda">Partida #<span id="idPartida">-</span></p>
+                <button id="salir">Abandonar</button>
+            </aside>
+        </section>
+    </main>
+
+    <script type="module" src="js/jugar.js"></script>
+</body>
+</html>

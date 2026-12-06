@@ -102,6 +102,16 @@ button:hover { background: #3a4152; }
 .herramienta { display: flex; align-items: center; gap: 0.5rem; text-align: left; }
 .herramienta .muestra { width: 18px; height: 18px; border-radius: 3px; display: inline-block; image-rendering: pixelated; }
 .herramienta.activa { background: var(--acento); color: #101218; font-weight: bold; }
+.enlace-boton {
+    display: block;
+    text-align: center;
+    background: var(--panel-borde);
+    color: var(--texto);
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 0.5rem 0.9rem;
+}
+.enlace-boton:hover { background: #3a4152; }
 
 #lienzo {
     border: 1px solid var(--panel-borde);
@@ -161,3 +171,61 @@ button:hover { background: #3a4152; }
 .botin-item .efecto { color: var(--texto-suave); }
 .dialogo-acciones { display: flex; gap: 0.5rem; justify-content: flex-end; }
 #btnBotinOk { background: var(--acento); color: #101218; font-weight: bold; }
+
+/* ---------- Juego ---------- */
+
+#juego {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+#inicio {
+    width: min(430px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+#inicio h2 { margin: 0; font-size: 1.1rem; }
+#formJuego { display: flex; gap: 0.5rem; }
+#formJuego button { background: var(--acento); color: #101218; font-weight: bold; }
+
+#partida { display: flex; gap: 1rem; align-items: flex-start; }
+#lienzoJuego {
+    border: 1px solid var(--panel-borde);
+    border-radius: 6px;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    background: #1a1c22;
+}
+#panelJuego {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+    border-radius: 10px;
+    padding: 0.9rem;
+    min-width: 230px;
+    max-width: 280px;
+}
+#hud { display: flex; flex-direction: column; gap: 0.25rem; }
+#hud p { margin: 0; display: flex; justify-content: space-between; gap: 1rem; }
+#hud b { color: var(--acento); }
+.ayuda { color: var(--texto-suave); font-size: 0.85rem; margin: 0; line-height: 1.35; }
+.info { min-height: 2.2em; color: var(--texto-suave); font-size: 0.85rem; margin: 0; }
+#turno { color: var(--acento); font-size: 0.85rem; margin: 0; }
+#salir { align-self: flex-start; background: transparent; border: 1px solid var(--panel-borde); }
+#salir:hover { border-color: var(--error); color: var(--error); }
+
+@media (max-width: 820px) {
+    #juego, #editor { flex-direction: column; align-items: center; }
+    #partida { flex-direction: column; align-items: center; }
+    #panelJuego { max-width: none; width: min(520px, 100%); }
+}

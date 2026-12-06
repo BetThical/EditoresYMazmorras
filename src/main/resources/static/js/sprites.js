@@ -169,6 +169,37 @@ const pintores = {
         for (const [x, y] of [[3, 3], [10, 6], [5, 11]]) px(ctx, x, y, "#7a3aa0");
     },
 
+    // ---------- Jugador ----------
+    JUGADOR(ctx) {
+        // capa
+        px(ctx, 3, 8, "#3a5a9a", 10, 5);
+        // piernas y botas
+        px(ctx, 4, 12, "#7d8694", 3, 3);
+        px(ctx, 9, 12, "#7d8694", 3, 3);
+        px(ctx, 4, 15, "#2a2e38", 3, 1);
+        px(ctx, 9, 15, "#2a2e38", 3, 1);
+        // torso y peto
+        px(ctx, 4, 6, "#c7cdd8", 8, 6);
+        px(ctx, 5, 7, "#e6ebf2", 6, 2);
+        // cinturón
+        px(ctx, 4, 10, "#c9a227", 8, 1);
+        // brazos
+        px(ctx, 2, 7, "#c7cdd8", 2, 4);
+        px(ctx, 12, 7, "#c7cdd8", 2, 4);
+        // cabeza, casco y penacho
+        px(ctx, 5, 1, "#c7cdd8", 6, 4);
+        px(ctx, 5, 3, "#2a2e38", 6, 1);
+        px(ctx, 7, 0, "#c0392b", 2, 2);
+        // escudo
+        px(ctx, 0, 6, "#6b4a2a", 3, 4);
+        px(ctx, 0, 6, "#c9a227", 3, 1);
+        px(ctx, 1, 7, "#c9a227", 1, 2);
+        // espada
+        px(ctx, 13, 3, "#eef2f7", 1, 8);
+        px(ctx, 12, 10, "#c9a227", 3, 1);
+        px(ctx, 13, 11, "#6b4a2a", 1, 2);
+    },
+
     // ---------- Enemigos: familia x nivel ----------
     ZOMBI: pintorZombi("#4f6b3e"),
     ZOMBIBRONCE: pintorZombi("#b87333"),

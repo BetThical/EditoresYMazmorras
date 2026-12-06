@@ -43,4 +43,19 @@ export const api = {
             method: "POST",
             body: JSON.stringify({ valor }),
         }),
+
+    crearJuego: (mazmorra, usuario) =>
+        peticion("/juegos", {
+            method: "POST",
+            body: JSON.stringify({ mazmorra, usuario }),
+        }),
+
+    getJuego: (id) => peticion(`/juegos/${id}`),
+
+    // Una acción = un turno; el cuerpo es el nombre del TipoAccion ("MOVU", "ATD"...).
+    accionJugador: (idJuego, idJugador, accion) =>
+        peticion(`/juegos/${idJuego}/jugadores/${idJugador}`, {
+            method: "PATCH",
+            body: JSON.stringify(accion),
+        }),
 };
