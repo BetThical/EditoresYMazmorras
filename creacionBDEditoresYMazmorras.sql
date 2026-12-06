@@ -428,7 +428,7 @@ ALTER TABLE ONLY public.voto
 
 CREATE TABLE public.juego (
     id bigint NOT NULL,
-    mazmorra bigint NOT NULL,
+    mazmorra bigint NOT NULL
 );
 
 ALTER TABLE public.juego OWNER TO minitienda;
@@ -451,6 +451,8 @@ ALTER SEQUENCE public.juego_id_seq OWNER TO minitienda;
 
 ALTER SEQUENCE public.juego_id_seq OWNED BY public.juego.id;
 
+ALTER TABLE ONLY public.juego ALTER COLUMN id SET DEFAULT nextval('public.juego_id_seq'::regclass);
+
 CREATE TABLE public.jugador (
     usuario uuid NOT NULL,
     juego bigint NOT NULL,
@@ -460,10 +462,13 @@ CREATE TABLE public.jugador (
     planta integer NOT NULL,
     saludmax integer NOT NULL,
     ataque integer NOT NULL,
-    ultimaaccionintentada character varying(64) NOT NULL,
+    ultimaaccionintentada character varying(64) NOT NULL
 );
 
 ALTER TABLE public.jugador OWNER TO minitienda;
+
+ALTER TABLE ONLY public.jugador
+    ADD CONSTRAINT jugador_pkey PRIMARY KEY (usuario, juego);
 
 ALTER TABLE ONLY public.jugador
     ADD CONSTRAINT jugador_usuario_fk FOREIGN KEY (usuario) REFERENCES public.usuario(id) ON DELETE CASCADE;
@@ -477,13 +482,17 @@ CREATE TABLE public.elementojuego (
     posx integer NOT NULL,
     posy integer NOT NULL,
     planta integer NOT NULL,
-    tipo character varying(64) NOT NULL
+    tipo character varying(64) NOT NULL,
+    salud integer NOT NULL
 );
 
 ALTER TABLE public.elementojuego OWNER TO minitienda;
 
 ALTER TABLE ONLY public.elementojuego
-    ADD CONSTRAINT elementojuego_pkey PRIMARY KEY (id);
+    ADD CONSTRAINT elementojuego_pkey PRIMARY KEY (id, juego);
+
+ALTER TABLE ONLY public.elementojuego
+    ADD CONSTRAINT elementojuego_posicion_uk UNIQUE (juego, posx, posy, planta);
 
 CREATE SEQUENCE public.elementojuego_id_seq
     START WITH 1
@@ -495,7 +504,9 @@ CREATE SEQUENCE public.elementojuego_id_seq
 
 ALTER SEQUENCE public.elementojuego_id_seq OWNER TO minitienda;
 
-ALTER SEQUENCE public.elementojuego_id_seq OWNED BY public.juego.id;
+ALTER SEQUENCE public.elementojuego_id_seq OWNED BY public.elementojuego.id;
+
+ALTER TABLE ONLY public.elementojuego ALTER COLUMN id SET DEFAULT nextval('public.elementojuego_id_seq'::regclass);
 
 ALTER TABLE ONLY public.elementojuego
     ADD CONSTRAINT elementojuego_juego_fk FOREIGN KEY (juego) REFERENCES public.juego(id) ON DELETE CASCADE;
@@ -507,6 +518,9 @@ CREATE TABLE public.cofrejuego (
 );
 
 ALTER TABLE public.cofrejuego OWNER TO minitienda;
+
+ALTER TABLE ONLY public.cofrejuego
+    ADD CONSTRAINT cofrejuego_pkey PRIMARY KEY (id, juego);
 
 ALTER TABLE ONLY public.cofrejuego
     ADD CONSTRAINT cofrejuego_elementojuego_fk FOREIGN KEY (id,juego) REFERENCES public.elementojuego(id,juego) ON DELETE CASCADE;
