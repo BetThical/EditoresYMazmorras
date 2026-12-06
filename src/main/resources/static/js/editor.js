@@ -15,7 +15,7 @@ const ALTO = 15;    // celdas por columna
 // Paleta: los tipos que existen en el backend (TipoElemento).
 // Tras las casillas básicas van los enemigos: familia (zombi/gelatina/brujo) x nivel.
 const TIPOS = [
-    "SUELO", "MURO", "PUERTA", "COFRE", "TRAMPA", "ENTRADA", "SALIDA",
+    "SUELO", "MURO", "PUERTA", "COFRE", "TRAMPA", "ENTRADA", "SALIDA", "ESCALERA",
     "ZOMBI", "GELATINA", "BRUJO",
     "ZOMBIBRONCE", "GELATINABRONCE", "BRUJOBRONCE",
     "ZOMBIPLATA", "GELATINAPLATA", "BRUJOPLATA",

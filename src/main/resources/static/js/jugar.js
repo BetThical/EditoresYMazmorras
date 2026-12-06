@@ -51,6 +51,10 @@ function contarEnemigos(juego) {
     return juego.celdasjuego.filter((c) => c.planta === jugador.planta && esEnemigo(c.tipo)).length;
 }
 
+function estadoDe(juego) {
+    return juego?.estado ?? "JUGANDO";
+}
+
 // ---------- Render ----------
 
 function dibujar() {
@@ -98,6 +102,7 @@ function pintarHud() {
     const jugador = yo();
     document.getElementById("vida").textContent = jugador ? `${jugador.salud}/${jugador.saludmax}` : "-";
     document.getElementById("ataque").textContent = jugador ? jugador.ataque : "-";
+    document.getElementById("defensa").textContent = jugador ? jugador.defensa : "-";
     document.getElementById("planta").textContent = jugador ? jugador.planta + 1 : "-";
     document.getElementById("enemigos").textContent = estado.juego ? contarEnemigos(estado.juego) : "-";
     document.getElementById("idPartida").textContent = estado.juego ? estado.juego.id : "-";
@@ -112,20 +117,30 @@ function mensaje(texto, error = false) {
 // ---------- Turnos ----------
 
 // Aplica el estado que devuelve el servidor y resume lo ocurrido en el turno.
-function aplicarTurno(nuevo, accion) {
+// `contexto` describe la casilla a la que se intentaba ir (cofre, escalera...).
+function aplicarTurno(nuevo, accion, contexto = {}) {
     const antes = estado.juego;
     const yoAntes = yo();
     estado.juego = nuevo;
     const yoDespues = yo();
+    const estadoNuevo = estadoDe(nuevo);
+    estado.terminado = estadoNuevo !== "JUGANDO";
 
     const eventos = [];
+    if (contexto.cofre) {
+        eventos.push(contexto.cofre.length
+            ? `Abres un cofre: ${contexto.cofre.map(formatearObjeto).join(", ")}.`
+            : "Abres un cofre vacío.");
+    }
+    if (contexto.escalera && yoAntes && yoDespues) {
+        eventos.push(yoDespues.planta > yoAntes.planta
+            ? `Bajas a la planta ${yoDespues.planta + 1}.`
+            : "No hay más plantas.");
+    }
     if (yoAntes && yoDespues) {
         const dano = (yoAntes.salud ?? 0) - (yoDespues.salud ?? 0);
         if (dano > 0) eventos.push(`Has recibido ${dano} de daño.`);
-        if (yoDespues.salud <= 0) {
-            estado.terminado = true;
-            eventos.push("Has caído. La partida ha terminado.");
-        } else if (accion.startsWith("MOV")
+        if (!estado.terminado && accion.startsWith("MOV")
                 && yoAntes.posx === yoDespues.posx && yoAntes.posy === yoDespues.posy) {
             eventos.push("Algo bloquea el paso.");
         }
@@ -133,13 +148,18 @@ function aplicarTurno(nuevo, accion) {
     if (contarEnemigos(antes) > contarEnemigos(nuevo)) {
         eventos.push("¡Enemigo derrotado!");
     }
+    if (estadoNuevo === "VICTORIA") {
+        eventos.push("¡Victoria! Has superado la mazmorra.");
+    } else if (estadoNuevo === "DERROTA") {
+        eventos.push("Has caído. La partida ha terminado.");
+    }
 
     mensaje(eventos.join(" "));
     dibujar();
     pintarHud();
 }
 
-async function enviar(accion) {
+async function enviar(accion, contexto = {}) {
     const jugador = yo();
     if (!estado.juego || !jugador || estado.turnoEnCurso || estado.terminado) return;
 
@@ -147,7 +167,7 @@ async function enviar(accion) {
     document.getElementById("turno").classList.remove("oculto");
     try {
         const nuevo = await api.accionJugador(estado.juego.id, jugador.usuario, accion);
-        aplicarTurno(nuevo, accion);
+        aplicarTurno(nuevo, accion, contexto);
     } catch (e) {
         mensaje(e.message, true);
     } finally {
@@ -186,8 +206,12 @@ document.addEventListener("keydown", (ev) => {
     const jugador = yo();
     if (!jugador) return;
     const objetivo = celdaEn(estado.juego, jugador.posx + dir.dx, jugador.posy + dir.dy, jugador.planta);
+    const contexto = {
+        cofre: objetivo?.tipo === "COFRE" ? [...(objetivo.objetos ?? [])] : null,
+        escalera: objetivo?.tipo === "ESCALERA",
+    };
     // Caminar contra un enemigo = atacar, con la misma tecla.
-    enviar(objetivo && esEnemigo(objetivo.tipo) ? dir.at : dir.mov);
+    enviar(objetivo && esEnemigo(objetivo.tipo) ? dir.at : dir.mov, contexto);
 });
 
 // ---------- Ratón: información de la casilla ----------
@@ -229,12 +253,14 @@ canvas.addEventListener("mouseleave", () => {
 
 function mostrarPartida(juego) {
     estado.juego = juego;
-    const jugador = miJugadorEn(juego);
-    estado.terminado = (jugador?.salud ?? 0) <= 0;
+    const fin = estadoDe(juego);
+    estado.terminado = fin !== "JUGANDO";
     document.getElementById("inicio").classList.add("oculto");
     document.getElementById("partida").classList.remove("oculto");
     history.replaceState(null, "", `?juego=${juego.id}&mazmorra=${juego.mazmorra}`);
-    mensaje(estado.terminado ? "Has caído. La partida ha terminado." : "");
+    mensaje(fin === "VICTORIA"
+        ? "¡Victoria! Has superado la mazmorra."
+        : fin === "DERROTA" ? "Has caído. La partida ha terminado." : "");
     dibujar();
     pintarHud();
 }

@@ -9,6 +9,7 @@ export const NOMBRES = {
     TRAMPA: "Trampa",
     ENTRADA: "Entrada",
     SALIDA: "Salida",
+    ESCALERA: "Escalera",
     ZOMBI: "Zombi",
     GELATINA: "Gelatina",
     BRUJO: "Brujo",

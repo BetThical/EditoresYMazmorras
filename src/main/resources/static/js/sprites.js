@@ -169,6 +169,18 @@ const pintores = {
         for (const [x, y] of [[3, 3], [10, 6], [5, 11]]) px(ctx, x, y, "#7a3aa0");
     },
 
+    ESCALERA(ctx) {
+        // hueco con escalones que bajan hacia el fondo
+        px(ctx, 0, 0, FONDO_SUELO, 16, 16);
+        px(ctx, 4, 2, "#0c0d12", 9, 13);
+        px(ctx, 4, 3, "#c7cdd8", 9, 2);
+        px(ctx, 5, 6, "#aab4c0", 8, 2);
+        px(ctx, 6, 9, "#8b95a3", 7, 2);
+        px(ctx, 7, 12, "#6d7684", 6, 2);
+        px(ctx, 3, 2, "#4a4e5a", 1, 13);
+        px(ctx, 13, 2, "#4a4e5a", 1, 13);
+    },
+
     // ---------- Jugador ----------
     JUGADOR(ctx) {
         // capa
