@@ -27,7 +27,6 @@ public class JuegoController {
     }
     @PatchMapping("/{idjuego}/jugadores/{idjugador}")
     public ResponseEntity<JugadorDTO> modificarJugador(@RequestBody(required = false) JuegoInicioDTO body) {
-        JuegoDTO creado = juegos.anadirJuego(body);
-        return ResponseEntity.created(URI.create("/juegos/" + creado.id())).body(creado);
+        //TODO
     }
 }
