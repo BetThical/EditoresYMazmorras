@@ -43,7 +43,7 @@ public class JuegoService {
     }
 
     // POST /juegos: clona el mapa de la mazmorra como estado inicial de la partida
-    // y coloca al jugador en (0,0,0).
+    // y coloca al jugador en la casilla ENTRADA (o en 0,0 si no hay ninguna).
     @Transactional
     public JuegoDetalleDTO anadirJuego(JuegoInicioDTO body) {
         if (body == null || body.mazmorra() == null) {
@@ -57,7 +57,16 @@ public class JuegoService {
         j = juegos.save(j);
 
         List<CeldaJuegoDTO> dtoceldas = new ArrayList<>();
+        int spawnX = 0;
+        int spawnY = 0;
+        int spawnPlanta = 0;
         for (CeldaDTO celda : detalle.celdas()) {
+            if (celda.tipo() == TipoElemento.ENTRADA) {
+                // El jugador empieza en la entrada (si hay varias, la primera).
+                spawnX = celda.x();
+                spawnY = celda.y();
+                spawnPlanta = celda.planta();
+            }
             ElementoJuego e = new ElementoJuego();
             e.setId(elementosjuegos.siguienteId());
             e.setJuego(j.getId());
@@ -88,9 +97,9 @@ public class JuegoService {
         jugador.setSalud(20);
         jugador.setSaludmax(20);
         jugador.setAtaque(1);
-        jugador.setPosx(0);
-        jugador.setPosy(0);
-        jugador.setPlanta(0);
+        jugador.setPosx(spawnX);
+        jugador.setPosy(spawnY);
+        jugador.setPlanta(spawnPlanta);
         jugador.setUltimaaccionintentada(TipoAccion.NADA);
         jugador = jugadores.save(jugador);
 
