@@ -312,7 +312,7 @@ public class JuegoService {
             int dx = jugador.getPosx() - enemigo.getPosx();
             int dy = jugador.getPosy() - enemigo.getPosy();
             int distancia = Math.abs(dx) + Math.abs(dy);
-            if (distancia == 1) {
+            if (puedeAtacar(jugador,enemigo,distancia)) {
                 int dano = Math.max(1, danoEnemigo(enemigo.getTipo()) - nvl(jugador.getDefensa()));
                 jugador.setSalud(Math.max(0, jugador.getSalud() - dano));
             } else if (distancia <= RADIO_AGRO) {
@@ -374,9 +374,9 @@ public class JuegoService {
         return switch (tipo) {
             case GELATINA, BRUJO -> 1;
             case GELATINABRONCE, ZOMBI, BRUJOBRONCE -> 2;
-            case GELATINAPLATA, ZOMBIBRONCE, BRUJOPLATA -> 3;
-            case GELATINAORO, ZOMBIPLATA, BRUJOORO -> 4;
-            case ZOMBIORO -> 8;
+            case GELATINAPLATA, ZOMBIBRONCE, BRUJOPLATA -> 4;
+            case GELATINAORO, ZOMBIPLATA, BRUJOORO -> 8;
+            case ZOMBIORO -> 16;
             default -> 0;
         };
     }
@@ -459,5 +459,22 @@ public class JuegoService {
             // Suelo, muros, cofres... no son combatientes.
             default -> 1_000_000;
         };
+    }
+
+    private Boolean puedeAtacar(Jugador j, ElementoJuego e, int distancia){
+        if(distancia==1){
+            return Boolean.TRUE;
+        }
+        else if(e.getTipo().equals(TipoElemento.BRUJO)||e.getTipo().equals(TipoElemento.BRUJOBRONCE)||e.getTipo().equals(TipoElemento.BRUJOPLATA)||e.getTipo().equals(TipoElemento.BRUJOORO)){
+            if(j.getPosx().equals(e.getPosx())||j.getPosy().equals(e.getPosy())){
+                return Boolean.TRUE;
+            }
+            else{
+                return Boolean.FALSE;
+            }
+        }
+        else{
+            return Boolean.FALSE;
+        }
     }
 }
