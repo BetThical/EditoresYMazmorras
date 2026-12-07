@@ -372,10 +372,11 @@ public class JuegoService {
     // Daño por golpe según la familia y el nivel del enemigo.
     private static int danoEnemigo(TipoElemento tipo) {
         return switch (tipo) {
-            case ZOMBI, GELATINA, BRUJO -> 1;
-            case ZOMBIBRONCE, GELATINABRONCE, BRUJOBRONCE -> 2;
-            case ZOMBIPLATA, GELATINAPLATA, BRUJOPLATA -> 3;
-            case ZOMBIORO, GELATINAORO, BRUJOORO -> 4;
+            case GELATINA, BRUJO -> 1;
+            case GELATINABRONCE, ZOMBI, BRUJOBRONCE -> 2;
+            case GELATINAPLATA, ZOMBIBRONCE, BRUJOPLATA -> 3;
+            case GELATINAORO, ZOMBIPLATA, BRUJOORO -> 4;
+            case ZOMBIORO -> 8;
             default -> 0;
         };
     }
