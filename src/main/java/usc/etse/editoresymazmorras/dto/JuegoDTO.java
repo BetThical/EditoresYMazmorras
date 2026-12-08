@@ -1,11 +1,14 @@
 package usc.etse.editoresymazmorras.dto;
 
 import usc.etse.editoresymazmorras.model.Juego;
-import usc.etse.editoresymazmorras.model.Mazmorra;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import java.util.List;
-import java.util.UUID;
-public record JuegoDTO(Long id,Long mazmorra) {
+@Schema(description = "DTO con los datos de una entidad de un juego.")
+public record JuegoDTO(
+        @Schema(description = "Identificador del juego.", example = "3")
+        Long id,
+        @Schema(description = "Identificador de la mazmorra.", example = "4")
+        Long mazmorra) {
     public static JuegoDTO de(Juego j) {
         return new JuegoDTO(j.getId(),j.getMazmorra());
     }

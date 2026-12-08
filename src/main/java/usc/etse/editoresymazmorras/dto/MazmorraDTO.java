@@ -2,9 +2,21 @@ package usc.etse.editoresymazmorras.dto;
 
 import java.util.UUID;
 import usc.etse.editoresymazmorras.model.Mazmorra;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 // Cabecera de mazmorra sin mapa: respuestas de crear y votar.
-public record MazmorraDTO(Long id, String nombre, long upvotes, long downvotes, UUID creador) {
+@Schema(description = "DTO con los datos de una entidad de una mazmorra.")
+public record MazmorraDTO(
+        @Schema(description = "Identificador de la mazmorra.", example = "3")
+        Long id,
+        @Schema(description = "Nombre de la mazmorra.", example = "MazmorraEspiral")
+        String nombre,
+        @Schema(description = "Upvotes de la mazmorra.", example = "7")
+        long upvotes,
+        @Schema(description = "Downvotes de la mazmorra.", example = "7")
+        long downvotes,
+        @Schema(description = "Identificador del creador de la mazmorra.", example = "17404e5a-fdce-411a-8362-83bcb6ef3a67")
+        UUID creador) {
 
     public static MazmorraDTO de(Mazmorra m) {
         return new MazmorraDTO(m.getId(), m.getNombre(), m.getUpvotes(), m.getDownvotes(), m.getCreador());
