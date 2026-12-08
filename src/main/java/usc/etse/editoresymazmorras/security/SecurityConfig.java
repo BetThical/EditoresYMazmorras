@@ -58,7 +58,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // El frontend estático tiene que poder cargar antes del login.
                         .requestMatchers("/", "/*.html", "/css/**", "/js/**", "/favicon.ico",
-                                "/error")
+                                "/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                         .permitAll()
                         .requestMatchers("/auth/**").permitAll()
                         .anyRequest().authenticated())
