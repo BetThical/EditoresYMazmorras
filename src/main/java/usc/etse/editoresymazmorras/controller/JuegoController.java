@@ -1,6 +1,7 @@
 package usc.etse.editoresymazmorras.controller;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -68,7 +69,7 @@ public class JuegoController {
             @ApiResponse(
                     responseCode = "200",
                     description = "Datos del juego devueltos con éxito.",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = TokenResponseDTO.class))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = JuegoDetalleDTO.class))
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -122,5 +123,21 @@ public class JuegoController {
             throw new ProhibidoException("Solo puedes controlar tu propio jugador");
         }
         return ResponseEntity.ok(juegos.modificarJugador(codigo, idjuego, idjugador));
+    }
+
+    @Operation(
+            summary = "Devuelve datos de los juegos.",
+            description = "Devuelve una lista con los juegos disponibles."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Datos de los juegos devueltos con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = List.class))
+            )
+    })
+    @GetMapping
+    public List<JuegoDTO> listaJuegos() {
+        return juegos.listaJuegos();
     }
 }

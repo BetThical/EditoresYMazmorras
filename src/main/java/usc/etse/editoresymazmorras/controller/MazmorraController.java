@@ -159,7 +159,7 @@ public class MazmorraController {
             @ApiResponse(
                     responseCode = "200",
                     description = "Datos de las mazmorras devueltos con éxito.",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MazmorraDetalleDTO.class))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = List.class))
             )
     })
     @GetMapping

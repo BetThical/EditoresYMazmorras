@@ -477,4 +477,13 @@ public class JuegoService {
             return Boolean.FALSE;
         }
     }
+
+    public List<JuegoDTO> listaJuegos() {
+        List<Juego> listabase=juegos.findAll();
+        List<JuegoDTO> listadto=new ArrayList<>();
+        for(Juego j:listabase){
+            listadto.add(JuegoDTO.de(j));
+        }
+        return listadto;
+    }
 }
