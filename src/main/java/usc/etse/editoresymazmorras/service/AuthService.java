@@ -36,6 +36,7 @@ public class AuthService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder passwordEncoder;
 
+    //Constructor.
     public AuthService(AuthenticationManager authenticationManager, JwtService jwtService,
             RefreshTokenRepository refreshTokens, UsuarioRepository usuarios,
             PasswordEncoder passwordEncoder) {
@@ -46,11 +47,13 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    //Registra a un usuario.
     @Transactional
     public UsuarioResumoDTO registrar(RexistroRequestDTO datos) {
         String username = datos.username().trim();
         String email = datos.email().trim().toLowerCase(Locale.ROOT);
 
+        //Hay algunos campos que deben ser únicos.
         if (usuarios.existsByUsername(username)) {
             throw new IllegalArgumentException("El nombre de usuario ya está en uso");
         }
@@ -58,6 +61,7 @@ public class AuthService {
             throw new IllegalArgumentException("El email ya está registrado");
         }
 
+        //Guardamos el usuario.
         Usuario nuevo = new Usuario();
         nuevo.setId(UUID.randomUUID());
         nuevo.setUsername(username);
@@ -69,6 +73,7 @@ public class AuthService {
         return UsuarioResumoDTO.de(usuarios.save(nuevo));
     }
 
+    //Inicia sesión.
     @Transactional
     public TokenResponseDTO login(LoginRequestDTO credenciales) {
         // AuthenticationManager -> UsuarioDetailsService + BCrypt + usuario activo.
@@ -82,11 +87,13 @@ public class AuthService {
                 .map(a -> a.substring("ROLE_".length()))
                 .toList();
 
+        //Creamos y devolvemos los tokens de acceso y de refresco.
         String token = jwtService.generateToken(auth.getName(), roles);
         String refreshToken = generarRefreshToken(auth.getName());
         return new TokenResponseDTO(token, refreshToken);
     }
 
+    //Refresca la sesión.
     @Transactional
     public TokenResponseDTO refresh(String refreshTokenRecibido) {
         RefreshToken rt = refreshTokens.findByTokenAndRevogadoFalse(refreshTokenRecibido)
@@ -97,7 +104,7 @@ public class AuthService {
             throw new BadCredentialsException("El refresh token ha caducado. Inicia sesión de nuevo.");
         }
 
-        // Rotación: el token usado queda revogado y se emite uno nuevo.
+        // Rotación: el token usado queda revocado y se emite uno nuevo.
         rt.setRevogado(true);
         refreshTokens.save(rt);
 
@@ -108,8 +115,10 @@ public class AuthService {
         return new TokenResponseDTO(token, nuevoRefresh);
     }
 
+    //Cierra la sesión.
     @Transactional
     public void logout(String refreshTokenRecibido) {
+        //Se revoca el token.
         refreshTokens.findByTokenAndRevogadoFalse(refreshTokenRecibido)
                 .ifPresent(rt -> {
                     rt.setRevogado(true);
@@ -117,6 +126,7 @@ public class AuthService {
                 });
     }
 
+    //Devuelve los datos del usuario propio.
     @Transactional(readOnly = true)
     public UsuarioResumoDTO me(String username) {
         Usuario u = usuarios.findByUsername(username)
@@ -124,10 +134,13 @@ public class AuthService {
         return UsuarioResumoDTO.de(u);
     }
 
+    //Genera el token de refresco.
     private String generarRefreshToken(String username) {
+        //Busca al usuario.
         Usuario usuario = usuarios.findByUsername(username)
                 .orElseThrow(() -> new BadCredentialsException("Usuario no encontrado"));
 
+        //Establece los datos del token y lo devuelve.
         RefreshToken rt = new RefreshToken();
         rt.setToken(UUID.randomUUID().toString());
         rt.setUsuario(usuario);

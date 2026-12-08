@@ -2,6 +2,7 @@ package usc.etse.editoresymazmorras.model;
 
 import jakarta.persistence.*;
 
+//Clase del modelo que describe las entidades de juegos.
 @Entity
 @Table(name = "juego")
 public class Juego {

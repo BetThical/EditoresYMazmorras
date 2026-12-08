@@ -10,7 +10,7 @@ import usc.etse.editoresymazmorras.model.Usuario;
 import usc.etse.editoresymazmorras.repository.UsuarioRepository;
 
 // Resuelve la identidad ya autenticada por Spring Security (subject del JWT)
-// al UUID interno que usan mazmorras, votos y partidas.
+// al UUID interno que usan mazmorras, votos y partidas y borra usuarios.
 @Service
 public class UsuarioService {
 
@@ -20,6 +20,7 @@ public class UsuarioService {
         this.usuarios = usuarios;
     }
 
+    //Resuelve el UUID de los usuarios.
     public UUID exigirUsuario(String username) {
         if (username == null || username.isBlank()) {
             throw new NoAutenticadoException("Falta autenticación");
@@ -29,6 +30,7 @@ public class UsuarioService {
                 .getId();
     }
 
+    //Borra usuarios.
     @Transactional
     public void eliminarUsuario(UUID usuarioId, String username) {
         Usuario u = usuarios.findById(usuarioId)

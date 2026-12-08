@@ -7,6 +7,8 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
+// PK compuesta de jugadores: (ID del usuario y del juego).
+// @Embeddable = se incrusta como id en ambas entidades; equals/hashCode para identidad.
 @Embeddable
 public class JugadorId implements Serializable {
     @Column(name = "usuario")

@@ -5,7 +5,7 @@ import jakarta.persistence.Embeddable;
 import java.io.Serializable;
 import java.util.Objects;
 
-// PK compuesta de casilla y cofre: (mazmorra, x, y, planta).
+// PK compuesta de casillas y cofres de juegos: (ID del elemento y del juego).
 // @Embeddable = se incrusta como id en ambas entidades; equals/hashCode para identidad.
 @Embeddable
 public class ElementoJuegoId implements Serializable {

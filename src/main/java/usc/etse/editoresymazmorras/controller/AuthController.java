@@ -142,6 +142,7 @@ public class AuthController {
     })
     @GetMapping("/me")
     public UsuarioResumoDTO me(Authentication authentication) {
+        //Se da código de respuesta 401 si no tenemos Authentication.
         if (authentication == null) {
             throw new NoAutenticadoException("Falta autenticación");
         }

@@ -8,6 +8,7 @@ import usc.etse.editoresymazmorras.model.ElementoJuegoId;
 import java.util.List;
 import java.util.Optional;
 
+//Repositorios de elementos de juegos.
 public interface ElementoJuegoRepository extends JpaRepository<ElementoJuego, ElementoJuegoId> {
 
     // Todo el mapa de una partida.

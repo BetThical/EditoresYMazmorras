@@ -182,6 +182,7 @@ public class MazmorraService {
         return cofres.findById(id).orElseThrow(() -> new NoEncontradoException("Cofre no encontrado"));
     }
 
+    //Devuelve todas las mazmorras.
     public List<MazmorraDTO> todasMazmorras() {
         List<Mazmorra> listabase=mazmorras.findAll();
         List<MazmorraDTO> listadto=new ArrayList<>();

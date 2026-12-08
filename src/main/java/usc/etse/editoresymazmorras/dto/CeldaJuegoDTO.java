@@ -5,8 +5,8 @@ import usc.etse.editoresymazmorras.model.TipoElemento;
 import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-// Una casilla tal como la ve el frontend (objetos solo si es COFRE).
-// Se usa tanto para leer el mapa (GET) como para guardarlo (PUT): mismo formato ida y vuelta.
+// Una casilla tal como la ve el frontend (objetos solo si es COFRE) para los juegos.
+// Se usa para dar información del estado de la partida, tanto al usar GET como al acabar cada turno con PATCH.
 @Schema(description = "Datos que pueden tener elementos en celdas de una mazmorra dentro de un juego.")
 public record CeldaJuegoDTO(
         @Schema(description = "Identificador de la celda.", example = "5")

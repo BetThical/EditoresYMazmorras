@@ -4,6 +4,7 @@ import java.util.List;
 import usc.etse.editoresymazmorras.model.EstadoJuego;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+//Información de un juego que se envía al usar GET y al acabar los turnos usando PATCH.
 @Schema(description = "DTO con todo tipo de datos importantes sobre un juego.")
 public record JuegoDetalleDTO(
         @Schema(description = "Identificador del juego.", example = "3")

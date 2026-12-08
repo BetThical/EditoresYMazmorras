@@ -95,6 +95,7 @@ public class JuegoService {
                     e.getPlanta(), e.getTipo(), objetos));
         }
 
+        //Se crea y se guarda el jugador.
         Jugador jugador = new Jugador();
         jugador.setId(new JugadorId(usuario, j.getId()));
         jugador.setSalud(20);
@@ -116,6 +117,7 @@ public class JuegoService {
     public JuegoDetalleDTO detalleJuego(Long idjuego) {
         Juego j = buscarJuego(idjuego);
         List<CeldaJuegoDTO> dtoceldas = new ArrayList<>();
+        //Itera sobre las celdas para obtener sus datos.
         for (ElementoJuego e : elementosjuegos.findByJuego(j.getId())) {
             List<String> objetos = List.of();
             if (e.getTipo() == TipoElemento.COFRE) {
@@ -420,6 +422,7 @@ public class JuegoService {
         return EstadoJuego.JUGANDO;
     }
 
+    //Comprueba si el jugador se encuentra en una salida.
     private boolean enSalida(Juego juego, Jugador jugador) {
         return elementosjuegos.findByJuegoAndPosxAndPosyAndPlanta(
                 juego.getId(), jugador.getPosx(), jugador.getPosy(), jugador.getPlanta())
@@ -427,11 +430,13 @@ public class JuegoService {
                 .orElse(false);
     }
 
+    //Comprueba si no hay enemigos.
     private boolean sinEnemigos(Long idjuego) {
         return elementosjuegos.findByJuego(idjuego).stream()
                 .noneMatch(e -> esEnemigo(e.getTipo()));
     }
 
+    //Comprueba si un elemento es un enemigo.
     private static boolean esEnemigo(TipoElemento tipo) {
         return switch (tipo) {
             case ZOMBI, GELATINA, BRUJO,
@@ -442,6 +447,7 @@ public class JuegoService {
         };
     }
 
+    //Devuelve la salud inicial de un elemento.
     private static int saludInicial(TipoElemento tipo) {
         return switch (tipo) {
             case ZOMBI -> 5;
@@ -461,6 +467,7 @@ public class JuegoService {
         };
     }
 
+    //Comprueba si un enemigo puede atacar al jugador.
     private Boolean puedeAtacar(Jugador j, ElementoJuego e, int distancia){
         if(distancia==1){
             return Boolean.TRUE;
@@ -478,6 +485,7 @@ public class JuegoService {
         }
     }
 
+    //Devuelve una lista con juegos disponibles.
     public List<JuegoDTO> listaJuegos() {
         List<Juego> listabase=juegos.findAll();
         List<JuegoDTO> listadto=new ArrayList<>();

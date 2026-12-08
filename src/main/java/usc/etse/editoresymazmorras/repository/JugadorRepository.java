@@ -8,6 +8,7 @@ import usc.etse.editoresymazmorras.model.JugadorId;
 
 import java.util.List;
 
+//Repositorio de jugadores.
 public interface JugadorRepository extends JpaRepository<Jugador, JugadorId> {
 
     // Jugadores de una partida (su id es la PK compuesta usuario+juego).

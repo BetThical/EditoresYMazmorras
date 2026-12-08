@@ -11,6 +11,7 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
+                //Información de nuestra API.
                 .info(new Info()
                         .title("API de Editores y Mazmorras")
                         .version("1.0.0")

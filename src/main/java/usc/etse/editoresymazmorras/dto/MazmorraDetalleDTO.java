@@ -5,7 +5,7 @@ import java.util.UUID;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 // Detalle completo: cabecera + mapa entero para pintar el editor.
-@Schema(description = "Todo tipo de datos importantes sobre una mazmorra.")
+@Schema(description = "Todo tipo de datos sobre una mazmorra.")
 public record MazmorraDetalleDTO(
         @Schema(description = "Identificador de la mazmorra.", example = "3")
         Long id,

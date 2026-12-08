@@ -6,6 +6,7 @@ import usc.etse.editoresymazmorras.model.ElementoJuegoId;
 
 import java.util.List;
 
+//Repositorio de cofres en los juegos.
 public interface CofreJuegoRepository extends JpaRepository<CofreJuego, ElementoJuegoId> {
 
     List<CofreJuego> findByJuego(Long juego);

@@ -3,6 +3,7 @@ package usc.etse.editoresymazmorras.dto;
 import usc.etse.editoresymazmorras.model.Juego;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+//Información del juego que se envía al ver la lista de estos.
 @Schema(description = "DTO con los datos de una entidad de un juego.")
 public record JuegoDTO(
         @Schema(description = "Identificador del juego.", example = "3")
