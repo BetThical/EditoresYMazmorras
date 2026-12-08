@@ -118,7 +118,9 @@ public class AuthController {
     })
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(@Valid @RequestBody RefreshRequestDTO request) {
+    public void logout(
+            @Parameter(description = "Datos necesarios para refrescar la sesión y que invalidaremos, siguiendo el tipo RefreshRequestDTO.", required = true)
+            @Valid @RequestBody RefreshRequestDTO request) {
         auth.logout(request.refreshToken());
     }
 

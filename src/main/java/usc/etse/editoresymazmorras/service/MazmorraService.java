@@ -181,4 +181,13 @@ public class MazmorraService {
     protected Cofre cofreElemento(ElementoMazmorraId id){
         return cofres.findById(id).orElseThrow(() -> new NoEncontradoException("Cofre no encontrado"));
     }
+
+    public List<MazmorraDTO> todasMazmorras() {
+        List<Mazmorra> listabase=mazmorras.findAll();
+        List<MazmorraDTO> listadto=new ArrayList<>();
+        for(Mazmorra m:listabase){
+            listadto.add(MazmorraDTO.de(m));
+        }
+        return listadto;
+    }
 }

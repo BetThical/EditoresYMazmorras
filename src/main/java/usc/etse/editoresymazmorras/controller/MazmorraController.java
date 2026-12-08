@@ -1,6 +1,8 @@
 package usc.etse.editoresymazmorras.controller;
 
 import java.net.URI;
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -147,5 +149,21 @@ public class MazmorraController {
             @Parameter(description = "Valor del voto, siguiendo el tipo VotarDTO.", required = true)
             @RequestBody(required = false) VotarDTO body) {
         return mazmorras.votar(id, auth.getName(), body);
+    }
+
+    @Operation(
+            summary = "Devuelve datos de las mazmorras.",
+            description = "Devuelve una lista con todas las mazmorras."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Datos de las mazmorras devueltos con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MazmorraDetalleDTO.class))
+            )
+    })
+    @GetMapping
+    public List<MazmorraDTO> todasMazmorras() {
+        return mazmorras.todasMazmorras();
     }
 }
