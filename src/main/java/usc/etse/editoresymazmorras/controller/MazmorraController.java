@@ -2,16 +2,19 @@ package usc.etse.editoresymazmorras.controller;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import usc.etse.editoresymazmorras.dto.*;
 import usc.etse.editoresymazmorras.service.MazmorraService;
@@ -153,17 +156,55 @@ public class MazmorraController {
 
     @Operation(
             summary = "Devuelve datos de las mazmorras.",
-            description = "Devuelve una lista con todas las mazmorras."
+            description = "Devuelve una lista con todas las mazmorras. Si se indica el parámetro creador, "
+                    + "solo devuelve las mazmorras creadas por ese usuario."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
                     description = "Datos de las mazmorras devueltos con éxito.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = List.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El UUID del creador no es válido.",
+                    content = @Content
             )
     })
     @GetMapping
-    public List<MazmorraDTO> todasMazmorras() {
-        return mazmorras.todasMazmorras();
+    public List<MazmorraDTO> todasMazmorras(
+            @Parameter(description = "UUID del creador para filtrar sus mazmorras.", example = "17404e5a-fdce-411a-8362-83bcb6ef3a67")
+            @RequestParam(required = false) UUID creador) {
+        return mazmorras.todasMazmorras(creador);
+    }
+
+    @Operation(
+            summary = "Elimina una mazmorra.",
+            description = "Usa el identificador de la mazmorra en el path de la URL para borrarla junto con su mapa y sus votos. "
+                    + "Solo el creador puede eliminar la mazmorra."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Mazmorra eliminada con éxito.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Se intentó eliminar una mazmorra de otra persona.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Mazmorra no encontrada.",
+                    content = @Content
+            )
+    })
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(
+            @Parameter(description = "ID de la mazmorra.", example = "4", required = true)
+            @PathVariable Long id, Authentication auth) {
+        mazmorras.eliminar(id, auth.getName());
+        return ResponseEntity.noContent().build();
     }
 }

@@ -182,13 +182,33 @@ public class MazmorraService {
         return cofres.findById(id).orElseThrow(() -> new NoEncontradoException("Cofre no encontrado"));
     }
 
-    //Devuelve todas las mazmorras.
-    public List<MazmorraDTO> todasMazmorras() {
-        List<Mazmorra> listabase=mazmorras.findAll();
-        List<MazmorraDTO> listadto=new ArrayList<>();
-        for(Mazmorra m:listabase){
+    //Devuelve todas las mazmorras o solo las de un creador si se indica su UUID.
+    @Transactional(readOnly = true)
+    public List<MazmorraDTO> todasMazmorras(UUID creador) {
+        List<Mazmorra> listabase = creador == null ? mazmorras.findAll() : mazmorras.findByCreador(creador);
+        List<MazmorraDTO> listadto = new ArrayList<>();
+        for (Mazmorra m : listabase) {
             listadto.add(MazmorraDTO.de(m));
         }
         return listadto;
+    }
+
+    // Borra la mazmorra y todo lo que cuelga de ella. Solo el creador puede hacerlo.
+    // El orden respeta las FK sin ON DELETE CASCADE: cofres -> casillas -> votos -> mazmorra.
+    @Transactional
+    public void eliminar(Long id, String username) {
+        Mazmorra m = buscar(id);
+        UUID usuario = usuarios.exigirUsuario(username);
+        if (!m.getCreador().equals(usuario)) {
+            throw new ProhibidoException("Solo el creador puede borrar");
+        }
+
+        cofres.deleteByIdMazmorra(id);
+        cofres.flush();
+        elementos.deleteByIdMazmorra(id);
+        elementos.flush();
+        votos.deleteByIdMazmorra(id);
+        votos.flush();
+        mazmorras.delete(m);
     }
 }

@@ -9,4 +9,7 @@ public interface VotoRepository extends JpaRepository<Voto, VotoId> {
 
     // Recuento de votos por signo: con esto se recalculan up/down de mazmorra.
     long countByIdMazmorraAndValor(Long mazmorra, short valor);
+
+    // Borra todos los votos de una mazmorra (al eliminarla).
+    void deleteByIdMazmorra(Long mazmorra);
 }

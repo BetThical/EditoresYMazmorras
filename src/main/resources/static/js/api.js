@@ -120,6 +120,11 @@ export const api = {
     crearMazmorra: (nombre) =>
         peticion("/mazmorras", { method: "POST", body: JSON.stringify({ nombre }) }),
 
+    listarMazmorras: (creador) =>
+        peticion(creador ? `/mazmorras?creador=${encodeURIComponent(creador)}` : "/mazmorras"),
+
+    eliminarMazmorra: (id) => peticion(`/mazmorras/${id}`, { method: "DELETE" }),
+
     getMazmorra: (id) => peticion(`/mazmorras/${id}`),
 
     guardarMapa: (id, celdas) =>
