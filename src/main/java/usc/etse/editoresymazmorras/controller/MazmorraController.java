@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 // Capa HTTP: recibe DTOs, delega en el servicio y devuelve DTOs.
 // El usuario autenticado llega en el Authentication que rellena Spring Security
 // a partir del JWT (subject = username).
+@Tag(name = "Mazmorras", description = "Operaciones para gestionar las mazmorras y sus mapas.")
 @RestController
 @RequestMapping("/mazmorras")
 @PreAuthorize("hasRole('USER')")
@@ -52,7 +53,9 @@ public class MazmorraController {
             )
     })
     @PostMapping
-    public ResponseEntity<MazmorraDTO> crear(Authentication auth,
+    public ResponseEntity<MazmorraDTO> crear(
+            Authentication auth,
+            @Parameter(description = "Datos de la mazmorra a crear, siguiendo el tipo CrearMazmorraDTO.", required = true)
             @RequestBody(required = false) CrearMazmorraDTO body) {
         MazmorraDTO creada = mazmorras.crear(auth.getName(), body);
         return ResponseEntity.created(URI.create("/mazmorras/" + creada.id())).body(creada);
@@ -75,7 +78,9 @@ public class MazmorraController {
             )
     })
     @GetMapping("/{id}")
-    public MazmorraDetalleDTO detalle(@PathVariable Long id) {
+    public MazmorraDetalleDTO detalle(
+            @Parameter(description = "ID de la mazmorra.", example = "4", required = true)
+            @PathVariable Long id) {
         return mazmorras.detalle(id);
     }
 
@@ -106,7 +111,10 @@ public class MazmorraController {
             )
     })
     @PutMapping("/{id}/mapa")
-    public MazmorraDetalleDTO guardarMapa(@PathVariable Long id, Authentication auth,
+    public MazmorraDetalleDTO guardarMapa(
+            @Parameter(description = "ID de la mazmorra.", example = "4", required = true)
+            @PathVariable Long id, Authentication auth,
+            @Parameter(description = "Datos de los elementos de la mazmorra, siguiendo el tipo GuardarMapaDTO.", required = true)
             @RequestBody(required = false) GuardarMapaDTO body) {
         return mazmorras.guardarMapa(id, auth.getName(), body);
     }
@@ -133,7 +141,10 @@ public class MazmorraController {
             )
     })
     @PostMapping("/{id}/votos")
-    public MazmorraDTO votar(@PathVariable Long id, Authentication auth,
+    public MazmorraDTO votar(
+            @Parameter(description = "ID de la mazmorra.", example = "4", required = true)
+            @PathVariable Long id, Authentication auth,
+            @Parameter(description = "Valor del voto, siguiendo el tipo VotarDTO.", required = true)
             @RequestBody(required = false) VotarDTO body) {
         return mazmorras.votar(id, auth.getName(), body);
     }

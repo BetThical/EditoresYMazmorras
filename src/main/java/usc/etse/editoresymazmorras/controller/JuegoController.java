@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Juegos", description = "Operaciones para jugar y gestionar las partidas.")
 @RestController
 @RequestMapping("/juegos")
 @PreAuthorize("hasRole('USER')")
@@ -51,7 +52,9 @@ public class JuegoController {
             )
     })
     @PostMapping
-    public ResponseEntity<JuegoDetalleDTO> anadirJuego(Authentication auth,
+    public ResponseEntity<JuegoDetalleDTO> anadirJuego(
+            Authentication auth,
+            @Parameter(description = "Datos necesarios para crear un juego, siguiendo el tipo JuegoInicioDTO", required = true)
             @RequestBody(required = false) JuegoInicioDTO body) {
         JuegoDetalleDTO creado = juegos.anadirJuego(body, auth.getName());
         return ResponseEntity.created(URI.create("/juegos/" + creado.id())).body(creado);
@@ -74,7 +77,9 @@ public class JuegoController {
             )
     })
     @GetMapping("/{idjuego}")
-    public ResponseEntity<JuegoDetalleDTO> detalleJuego(@PathVariable Long idjuego) {
+    public ResponseEntity<JuegoDetalleDTO> detalleJuego(
+            @Parameter(description = "ID del juego.", example = "3", required = true)
+            @PathVariable Long idjuego) {
         return ResponseEntity.ok(juegos.detalleJuego(idjuego));
     }
 
@@ -105,8 +110,12 @@ public class JuegoController {
             )
     })
     @PatchMapping("/{idjuego}/jugadores/{idjugador}")
-    public ResponseEntity<JuegoDetalleDTO> modificarJugador(@PathVariable Long idjuego,
+    public ResponseEntity<JuegoDetalleDTO> modificarJugador(
+            @Parameter(description = "ID del juego.", example = "3", required = true)
+            @PathVariable Long idjuego,
+            @Parameter(description = "ID del usuario del jugador.", example = "17404e5a-fdce-411a-8362-83bcb6ef3a67", required = true)
             @PathVariable UUID idjugador, Authentication auth,
+            @Parameter(description = "Acción a realizar.", example = "MOVU", required = true)
             @RequestBody(required = false) JsonNode codigo) {
         // Cada usuario solo puede mover a su propio jugador.
         if (!idjugador.equals(usuarios.exigirUsuario(auth.getName()))) {

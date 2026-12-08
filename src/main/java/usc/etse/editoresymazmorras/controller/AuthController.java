@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Autenticación", description = "Operaciones para gestionar las sesiones y la autorización.")
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -52,7 +53,9 @@ public class AuthController {
     })
     @PostMapping("/rexistro")
     @ResponseStatus(HttpStatus.CREATED)
-    public UsuarioResumoDTO registrar(@Valid @RequestBody RexistroRequestDTO datos) {
+    public UsuarioResumoDTO registrar(
+            @Parameter(description = "Datos necesarios para registrarse, siguiendo el tipo RexistroRequestDTO.", required = true)
+            @Valid @RequestBody RexistroRequestDTO datos) {
         return auth.registrar(datos);
     }
 
@@ -73,7 +76,9 @@ public class AuthController {
             )
     })
     @PostMapping("/login")
-    public TokenResponseDTO login(@Valid @RequestBody LoginRequestDTO credenciales) {
+    public TokenResponseDTO login(
+            @Parameter(description = "Datos necesarios para iniciar sesión, siguiendo el tipo LoginRequestDTO.", required = true)
+            @Valid @RequestBody LoginRequestDTO credenciales) {
         return auth.login(credenciales);
     }
 
@@ -94,7 +99,9 @@ public class AuthController {
             )
     })
     @PostMapping("/refresh")
-    public TokenResponseDTO refresh(@Valid @RequestBody RefreshRequestDTO request) {
+    public TokenResponseDTO refresh(
+            @Parameter(description = "Datos necesarios para refrescar la sesión, siguiendo el tipo RefreshRequestDTO.", required = true)
+            @Valid @RequestBody RefreshRequestDTO request) {
         return auth.refresh(request.refreshToken());
     }
 

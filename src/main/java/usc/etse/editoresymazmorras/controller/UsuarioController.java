@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 // La creación de cuentas vive en /auth/rexistro; aquí solo queda el borrado
 // de la propia cuenta (protegido por JWT).
+@Tag(name = "Usuarios", description = "Parte de la API con el borrado de la cuenta.")
 @RestController
 @RequestMapping("/usuarios")
 @PreAuthorize("hasRole('USER')")
@@ -53,7 +54,9 @@ public class UsuarioController {
             )
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarUsuario(@PathVariable UUID id, Authentication auth) {
+    public ResponseEntity<Void> eliminarUsuario(
+            @Parameter(description = "ID del usuario.", example = "17404e5a-fdce-411a-8362-83bcb6ef3a67", required = true)
+            @PathVariable UUID id, Authentication auth) {
         usuarios.eliminarUsuario(id, auth.getName());
         return ResponseEntity.noContent().build();
     }
