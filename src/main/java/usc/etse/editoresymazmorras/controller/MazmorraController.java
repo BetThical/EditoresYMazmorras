@@ -11,12 +11,15 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import usc.etse.editoresymazmorras.dto.CrearMazmorraDTO;
-import usc.etse.editoresymazmorras.dto.GuardarMapaDTO;
-import usc.etse.editoresymazmorras.dto.MazmorraDTO;
-import usc.etse.editoresymazmorras.dto.MazmorraDetalleDTO;
-import usc.etse.editoresymazmorras.dto.VotarDTO;
+import usc.etse.editoresymazmorras.dto.*;
 import usc.etse.editoresymazmorras.service.MazmorraService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 // Capa HTTP: recibe DTOs, delega en el servicio y devuelve DTOs.
 // El usuario autenticado llega en el Authentication que rellena Spring Security
@@ -32,6 +35,22 @@ public class MazmorraController {
         this.mazmorras = mazmorras;
     }
 
+    @Operation(
+            summary = "Crear una mazmorra.",
+            description = "Usa el nombre de la mazmorra en el CrearMazmorraDTO del cuerpo para crear una mazmorra."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Mazmorra creada con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MazmorraDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "CrearMazmorraDTO inválido.",
+                    content = @Content
+            )
+    })
     @PostMapping
     public ResponseEntity<MazmorraDTO> crear(Authentication auth,
             @RequestBody(required = false) CrearMazmorraDTO body) {
@@ -39,17 +58,80 @@ public class MazmorraController {
         return ResponseEntity.created(URI.create("/mazmorras/" + creada.id())).body(creada);
     }
 
+    @Operation(
+            summary = "Devuelve datos de una mazmorra.",
+            description = "Usa el identificador de la mazmorra en el path de la URL para devolver datos de esa mazmorra."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Datos de la mazmorra devueltos con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MazmorraDetalleDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Mazmorra no encontrada.",
+                    content = @Content
+            )
+    })
     @GetMapping("/{id}")
     public MazmorraDetalleDTO detalle(@PathVariable Long id) {
         return mazmorras.detalle(id);
     }
 
+    @Operation(
+            summary = "Guarda el mapa de una mazmorra.",
+            description = "Usa el identificador de la mazmorra en el path de la URL y las celdas del GuardarMapaDTO del cuerpo paraguardar los datos de los elementos de la mazmorra."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Mapa guardado con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MazmorraDetalleDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Se intentó editar una mazmorra de otra persona.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "GuardarMapaDTO inválido.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Mazmorra no encontrada.",
+                    content = @Content
+            )
+    })
     @PutMapping("/{id}/mapa")
     public MazmorraDetalleDTO guardarMapa(@PathVariable Long id, Authentication auth,
             @RequestBody(required = false) GuardarMapaDTO body) {
         return mazmorras.guardarMapa(id, auth.getName(), body);
     }
 
+    @Operation(
+            summary = "Pone un voto en una mazmorra.",
+            description = "Usa el identificador de la mazmorra en el path de la URL y el entero del valor del voto del VotarDTO del cuerpo para poner un voto."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Voto puesto con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = MazmorraDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "VotarDTO inválido.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Mazmorra no encontrada.",
+                    content = @Content
+            )
+    })
     @PostMapping("/{id}/votos")
     public MazmorraDTO votar(@PathVariable Long id, Authentication auth,
             @RequestBody(required = false) VotarDTO body) {

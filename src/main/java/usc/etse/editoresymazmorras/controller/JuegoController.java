@@ -2,6 +2,8 @@ package usc.etse.editoresymazmorras.controller;
 
 import java.net.URI;
 import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -11,6 +13,13 @@ import usc.etse.editoresymazmorras.dto.*;
 import usc.etse.editoresymazmorras.exception.ProhibidoException;
 import usc.etse.editoresymazmorras.service.JuegoService;
 import usc.etse.editoresymazmorras.service.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/juegos")
@@ -25,6 +34,22 @@ public class JuegoController {
         this.usuarios = usuarios;
     }
 
+    @Operation(
+            summary = "Crear un juego.",
+            description = "Usa los datos de autenticación y la mazmorra especificada en el JuegoInicioDTO del cuerpo para crear un juego."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Juego creado con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = JuegoDetalleDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los datos del juego son inválidos.",
+                    content = @Content
+            )
+    })
     @PostMapping
     public ResponseEntity<JuegoDetalleDTO> anadirJuego(Authentication auth,
             @RequestBody(required = false) JuegoInicioDTO body) {
@@ -32,11 +57,53 @@ public class JuegoController {
         return ResponseEntity.created(URI.create("/juegos/" + creado.id())).body(creado);
     }
 
+    @Operation(
+            summary = "Devuelve datos de un juego.",
+            description = "Usa el identificador del juego en el path de la URL para devolver datos de ese juego."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Datos del juego devueltos con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = TokenResponseDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Juego no encontrado.",
+                    content = @Content
+            )
+    })
     @GetMapping("/{idjuego}")
-    public ResponseEntity<JuegoDetalleDTO> detalleJugador(@PathVariable Long idjuego) {
+    public ResponseEntity<JuegoDetalleDTO> detalleJuego(@PathVariable Long idjuego) {
         return ResponseEntity.ok(juegos.detalleJuego(idjuego));
     }
 
+    @Operation(
+            summary = "Realizar una acción.",
+            description = "Usa el nodo JSON (una cadena de caracteres con el valor de la acción) pasado como argumento para modificar la última acción intentada del jugador, con lo cual se lleva a cabo la acción."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Acción del juego realizada con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = JuegoDetalleDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "No se puede realizar una acción con un jugador distinto al suyo.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El código de la acción es inválido.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Juego o jugador no encontrado.",
+                    content = @Content
+            )
+    })
     @PatchMapping("/{idjuego}/jugadores/{idjugador}")
     public ResponseEntity<JuegoDetalleDTO> modificarJugador(@PathVariable Long idjuego,
             @PathVariable UUID idjugador, Authentication auth,
