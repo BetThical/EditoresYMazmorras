@@ -65,7 +65,7 @@ main { padding: 1.5rem; }
 #acceso hr { border: 0; border-top: 1px solid var(--panel-borde); width: 100%; margin: 0.4rem 0; }
 .formulario { display: flex; flex-direction: column; gap: 0.5rem; }
 .sesion { text-align: center; margin-top: 1.5rem; }
-input {
+input, select {
     flex: 1;
     background: var(--fondo);
     border: 1px solid var(--panel-borde);
@@ -186,7 +186,7 @@ button:hover { background: #3a4152; }
 }
 
 #inicio {
-    width: min(430px, 100%);
+    width: min(760px, 100%);
     background: var(--panel);
     border: 1px solid var(--panel-borde);
     border-radius: 10px;
@@ -198,6 +198,56 @@ button:hover { background: #3a4152; }
 #inicio h2 { margin: 0; font-size: 1.1rem; }
 #formJuego { display: flex; gap: 0.5rem; }
 #formJuego button { background: var(--acento); color: #101218; font-weight: bold; }
+
+/* Selector de mazmorras */
+.filtros-mazmorras {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.5rem;
+}
+.filtros-mazmorras input, .filtros-mazmorras select { flex: none; min-width: 0; }
+
+.lista-mazmorras {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+}
+.mazmorra {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    background: var(--fondo);
+    border: 1px solid var(--panel-borde);
+    border-left: 3px solid var(--panel-borde);
+    border-radius: 8px;
+    padding: 0.7rem 0.8rem;
+}
+.mazmorra.mia { border-left-color: var(--acento); }
+.mazmorra-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.mazmorra-cabecera h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.mazmorra-id { color: var(--texto-suave); font-family: monospace; font-size: 0.8rem; }
+.mazmorra-meta { margin: 0; color: var(--texto-suave); font-size: 0.8rem; }
+.mazmorra-votos { display: flex; align-items: center; gap: 0.4rem; }
+.mazmorra-votos .voto {
+    padding: 0.2rem 0.55rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+}
+.mazmorra-votos .voto:hover { border-color: var(--acento); }
+.puntuacion { color: var(--acento); font-weight: bold; min-width: 2.4ch; text-align: right; }
+.votos-detalle { color: var(--texto-suave); font-size: 0.75rem; }
+.mazmorra-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.mazmorra-acciones .principal { background: var(--acento); color: #101218; font-weight: bold; }
+.mazmorra-acciones .enlace-boton { padding: 0.4rem 0.7rem; }
+.mazmorra-acciones .borrar { background: transparent; border: 1px solid var(--panel-borde); }
+.mazmorra-acciones .borrar:hover { border-color: var(--error); color: var(--error); }
+.lista-mazmorras .vacio { text-align: center; padding: 1rem; }
+
+.jugar-por-id summary { color: var(--texto-suave); cursor: pointer; font-size: 0.85rem; }
+.jugar-por-id form { margin-top: 0.5rem; }
 
 #partida { display: flex; gap: 1rem; align-items: flex-start; }
 #lienzoJuego {
@@ -232,4 +282,5 @@ button:hover { background: #3a4152; }
     #juego, #editor { flex-direction: column; align-items: center; }
     #partida { flex-direction: column; align-items: center; }
     #panelJuego { max-width: none; width: min(520px, 100%); }
+    .filtros-mazmorras { grid-template-columns: 1fr; }
 }

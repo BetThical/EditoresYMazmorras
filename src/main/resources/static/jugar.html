@@ -17,11 +17,33 @@
         <!-- Pantalla de inicio: elegir mazmorra -->
         <section id="inicio">
             <h2>Elige una mazmorra</h2>
-            <p class="ayuda">Introduce el id de la mazmorra que quieres jugar.</p>
-            <form id="formJuego">
-                <input id="idMazmorra" type="number" min="1" placeholder="Id de mazmorra" required>
-                <button type="submit">Empezar partida</button>
-            </form>
+
+            <div class="filtros-mazmorras">
+                <input id="buscarMazmorra" type="search" placeholder="🔍 Buscar por nombre…"
+                       aria-label="Buscar mazmorra por nombre">
+                <select id="filtroCreador" aria-label="Filtrar por creador">
+                    <option value="todas">Todas las mazmorras</option>
+                    <option value="mias">Solo las mías</option>
+                </select>
+                <select id="ordenMazmorras" aria-label="Ordenar mazmorras">
+                    <option value="puntuacion">Mejor valoradas</option>
+                    <option value="votos">Más votadas</option>
+                    <option value="recientes">Más recientes</option>
+                    <option value="nombre">Nombre (A-Z)</option>
+                </select>
+            </div>
+
+            <p id="estadoLista" class="ayuda"></p>
+            <div id="listaMazmorras" class="lista-mazmorras" aria-live="polite"></div>
+
+            <details class="jugar-por-id">
+                <summary>Jugar por id</summary>
+                <form id="formJuego">
+                    <input id="idMazmorra" type="number" min="1" placeholder="Id de mazmorra" required>
+                    <button type="submit">Empezar partida</button>
+                </form>
+            </details>
+
             <p id="errorInicio" class="error"></p>
         </section>
 

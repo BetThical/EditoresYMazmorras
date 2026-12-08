@@ -114,6 +114,179 @@ function mensaje(texto, error = false) {
     el.classList.toggle("error", error);
 }
 
+// ---------- Selector de mazmorras ----------
+
+const listaMazmorras = document.getElementById("listaMazmorras");
+const estadoLista = document.getElementById("estadoLista");
+const filtroCreador = document.getElementById("filtroCreador");
+const ordenMazmorras = document.getElementById("ordenMazmorras");
+const buscarMazmorra = document.getElementById("buscarMazmorra");
+
+let mazmorras = [];
+let cargandoLista = false;
+
+function puntuacion(m) {
+    return (m.upvotes ?? 0) - (m.downvotes ?? 0);
+}
+
+const ORDENES = {
+    puntuacion: (a, b) => puntuacion(b) - puntuacion(a) || b.upvotes - a.upvotes || b.id - a.id,
+    votos: (a, b) => (b.upvotes + b.downvotes) - (a.upvotes + a.downvotes)
+        || puntuacion(b) - puntuacion(a) || b.id - a.id,
+    recientes: (a, b) => b.id - a.id,
+    nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
+};
+
+function esMia(m) {
+    return !!usuarioId() && String(m.creador).toLowerCase() === usuarioId().toLowerCase();
+}
+
+// El DTO solo trae el UUID del creador, así que se muestra acortado salvo que seas tú.
+function nombreCreador(m) {
+    return esMia(m) ? "ti" : `${String(m.creador).slice(0, 8)}…`;
+}
+
+async function cargarMazmorras() {
+    if (cargandoLista) return;
+    cargandoLista = true;
+    estadoLista.textContent = "Cargando mazmorras…";
+    try {
+        const creador = filtroCreador.value === "mias" ? usuarioId() : null;
+        mazmorras = await api.listarMazmorras(creador);
+        estadoLista.textContent = "";
+    } catch (e) {
+        mazmorras = [];
+        estadoLista.textContent = e.message;
+    } finally {
+        cargandoLista = false;
+        renderLista();
+    }
+}
+
+function renderLista() {
+    const busqueda = buscarMazmorra.value.trim().toLowerCase();
+    const orden = ORDENES[ordenMazmorras.value] ?? ORDENES.puntuacion;
+    const visibles = mazmorras
+        .filter((m) => !busqueda || m.nombre.toLowerCase().includes(busqueda))
+        .sort(orden);
+
+    listaMazmorras.replaceChildren();
+
+    if (!visibles.length) {
+        const vacio = document.createElement("p");
+        vacio.className = "ayuda vacio";
+        vacio.textContent = mazmorras.length
+            ? "Ninguna mazmorra coincide con la búsqueda."
+            : (filtroCreador.value === "mias"
+                ? "Todavía no has creado ninguna mazmorra. ¡Hazlo en el editor!"
+                : "Todavía no hay mazmorras. ¡Crea la primera en el editor!");
+        listaMazmorras.appendChild(vacio);
+        return;
+    }
+
+    for (const m of visibles) {
+        listaMazmorras.appendChild(tarjetaMazmorra(m));
+    }
+}
+
+function botonVoto(m, valor, icono) {
+    const boton = document.createElement("button");
+    boton.className = "voto";
+    boton.dataset.valor = valor;
+    boton.title = valor > 0 ? "Votar positivo" : "Votar negativo";
+    boton.textContent = icono;
+    boton.addEventListener("click", () => votar(m, valor));
+    return boton;
+}
+
+function tarjetaMazmorra(m) {
+    const articulo = document.createElement("article");
+    articulo.className = "mazmorra";
+    if (esMia(m)) articulo.classList.add("mia");
+
+    const cabecera = document.createElement("div");
+    cabecera.className = "mazmorra-cabecera";
+    const titulo = document.createElement("h3");
+    titulo.textContent = m.nombre;
+    const id = document.createElement("span");
+    id.className = "mazmorra-id";
+    id.textContent = `#${m.id}`;
+    cabecera.append(titulo, id);
+
+    const meta = document.createElement("p");
+    meta.className = "mazmorra-meta";
+    meta.textContent = `por ${nombreCreador(m)}`;
+
+    const votos = document.createElement("div");
+    votos.className = "mazmorra-votos";
+    votos.append(botonVoto(m, 1, "👍"), botonVoto(m, -1, "👎"));
+
+    const puntos = document.createElement("span");
+    puntos.className = "puntuacion";
+    puntos.textContent = `${puntuacion(m) > 0 ? "+" : ""}${puntuacion(m)}`;
+    puntos.title = "Puntuación = positivos − negativos";
+    votos.appendChild(puntos);
+
+    const detalle = document.createElement("span");
+    detalle.className = "votos-detalle";
+    detalle.textContent = `${m.upvotes} ↑ / ${m.downvotes} ↓`;
+    votos.appendChild(detalle);
+
+    const acciones = document.createElement("div");
+    acciones.className = "mazmorra-acciones";
+
+    const jugar = document.createElement("button");
+    jugar.className = "principal";
+    jugar.textContent = "▶ Jugar";
+    jugar.addEventListener("click", () => empezar(m.id));
+    acciones.appendChild(jugar);
+
+    if (esMia(m)) {
+        const editar = document.createElement("a");
+        editar.className = "enlace-boton";
+        editar.href = `editor.html?id=${m.id}`;
+        editar.textContent = "✏️ Editar";
+        acciones.appendChild(editar);
+
+        const borrar = document.createElement("button");
+        borrar.className = "borrar";
+        borrar.textContent = "🗑 Borrar";
+        borrar.addEventListener("click", () => borrarMazmorra(m));
+        acciones.appendChild(borrar);
+    }
+
+    articulo.append(cabecera, meta, votos, acciones);
+    return articulo;
+}
+
+async function votar(m, valor) {
+    try {
+        const actualizada = await api.votar(m.id, valor);
+        Object.assign(m, actualizada);
+        renderLista();
+        mensaje(valor > 0 ? `Voto positivo en «${m.nombre}».` : `Voto negativo en «${m.nombre}».`);
+    } catch (e) {
+        mensaje(e.message, true);
+    }
+}
+
+async function borrarMazmorra(m) {
+    const aviso = `¿Eliminar «${m.nombre}»? También se borrarán su mapa y sus partidas. `
+        + "Esta acción no se puede deshacer.";
+    if (!confirm(aviso)) return;
+    try {
+        await api.eliminarMazmorra(m.id);
+        mensaje(`Mazmorra «${m.nombre}» eliminada.`);
+        await cargarMazmorras();
+    } catch (e) {
+        mensaje(e.message, true);
+    }
+}
+
+filtroCreador.addEventListener("change", cargarMazmorras);
+ordenMazmorras.addEventListener("change", renderLista);
+buscarMazmorra.addEventListener("input", renderLista);
+
 // ---------- Turnos ----------
 
 // Aplica el estado que devuelve el servidor y resume lo ocurrido en el turno.
@@ -265,18 +438,15 @@ function mostrarPartida(juego) {
     pintarHud();
 }
 
-document.getElementById("formJuego").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
+async function empezar(mazmorra) {
     const errorInicio = document.getElementById("errorInicio");
     errorInicio.textContent = "";
 
-    const mazmorra = Number(document.getElementById("idMazmorra").value);
     if (!Number.isInteger(mazmorra) || mazmorra <= 0) {
         errorInicio.textContent = "Id de mazmorra no válido.";
         return;
     }
-    const usuario = usuarioId();
-    if (!usuario) {
+    if (!usuarioId()) {
         location.href = "/";
         return;
     }
@@ -285,6 +455,11 @@ document.getElementById("formJuego").addEventListener("submit", async (ev) => {
     } catch (e) {
         errorInicio.textContent = e.message;
     }
+}
+
+document.getElementById("formJuego").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    empezar(Number(document.getElementById("idMazmorra").value));
 });
 
 document.getElementById("salir").addEventListener("click", () => {
@@ -314,15 +489,20 @@ async function arrancar() {
         }
     }
 
+    await cargarMazmorras();
+
     const params = new URLSearchParams(location.search);
-    if (params.get("mazmorra")) {
-        document.getElementById("idMazmorra").value = params.get("mazmorra");
+    const idMazmorra = params.get("mazmorra");
+    if (idMazmorra) {
+        document.getElementById("idMazmorra").value = idMazmorra;
     }
-    // Recuperar una partida en curso (?juego=id).
+    // Recuperar una partida en curso (?juego=id) o empezar la mazmorra pedida (?mazmorra=id).
     if (params.get("juego")) {
         api.getJuego(params.get("juego"))
             .then(mostrarPartida)
             .catch((e) => mensaje(e.message, true));
+    } else if (idMazmorra) {
+        empezar(Number(idMazmorra));
     }
 }
 
