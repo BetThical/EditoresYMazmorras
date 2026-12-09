@@ -134,11 +134,51 @@ public class JuegoController {
                     responseCode = "200",
                     description = "Datos de los juegos devueltos con éxito.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = List.class))
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Las credenciales son inválidas.",
+                    content = @Content
             )
     })
     @GetMapping
     public List<JuegoDTO> listaJuegos(Authentication auth) {
         UUID usuario=usuarios.exigirUsuario(auth.getName());
         return juegos.listaJuegos(usuario);
+    }
+
+    @Operation(
+            summary = "Elimina un juego.",
+            description = "Usa el identificador del juego en el path de la URL y los datos de la autenticación para eliminar un juego."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Juego eliminado con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = JuegoDetalleDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Juego no encontrado.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Las credenciales son inválidas.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Se intentó eliminar un juego de otro usuario.",
+                    content = @Content
+            )
+    })
+    @DeleteMapping("/{idjuego}")
+    public ResponseEntity<Void> eliminarJuego(
+            Authentication auth,
+            @Parameter(description = "ID del juego.", example = "3", required = true)
+            @PathVariable Long idjuego) {
+        juegos.eliminarJuego(idjuego,usuarios.exigirUsuario(auth.getName()));
+        return ResponseEntity.noContent().build();
     }
 }

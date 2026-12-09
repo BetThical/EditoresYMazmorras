@@ -12,6 +12,7 @@ import tools.jackson.databind.JsonNode;
 import usc.etse.editoresymazmorras.dto.*;
 import usc.etse.editoresymazmorras.exception.NoEncontradoException;
 import usc.etse.editoresymazmorras.exception.PeticionInvalidaException;
+import usc.etse.editoresymazmorras.exception.ProhibidoException;
 import usc.etse.editoresymazmorras.model.*;
 import usc.etse.editoresymazmorras.repository.*;
 
@@ -501,5 +502,23 @@ public class JuegoService {
             }
         }
         return listadto;
+    }
+
+    //Elimina el juego especificado, si pertenece al usuario.
+    public void eliminarJuego(Long idjuego, UUID usuario) {
+        List<Jugador> j=jugadores.buscarPorJuego(idjuego);
+        Boolean encontrado=Boolean.FALSE;
+        for(Jugador jugador:j){
+            if(jugador.getId().getUsuario().equals(usuario)){
+                encontrado=Boolean.TRUE;
+            }
+        }
+        if(encontrado){
+            juegos.deleteById(idjuego);
+            return;
+        }
+        else{
+            throw new ProhibidoException("No puede eliminar un juego de otro usuario.");
+        }
     }
 }
