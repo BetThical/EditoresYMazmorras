@@ -1,14 +1,18 @@
 package usc.etse.editoresymazmorras.controller;
 
 import java.util.UUID;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import usc.etse.editoresymazmorras.dto.MazmorraDetalleDTO;
+import usc.etse.editoresymazmorras.dto.ActualizarPerfilDTO;
+import usc.etse.editoresymazmorras.dto.UsuarioResumoDTO;
 import usc.etse.editoresymazmorras.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,9 +22,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-// La creación de cuentas vive en /auth/rexistro; aquí solo queda el borrado
-// de la propia cuenta (protegido por JWT).
-@Tag(name = "Usuarios", description = "Parte de la API con el borrado de la cuenta.")
+// La creación de cuentas vive en /auth/rexistro; aquí se actualiza el apodo
+// y se borra la propia cuenta (protegido por JWT).
+@Tag(name = "Usuarios", description = "Parte de la API con la edición del apodo y el borrado de la cuenta.")
 @RestController
 @RequestMapping("/usuarios")
 @PreAuthorize("hasRole('USER')")
@@ -30,6 +34,34 @@ public class UsuarioController {
 
     public UsuarioController(UsuarioService usuarios) {
         this.usuarios = usuarios;
+    }
+
+    @Operation(
+            summary = "Actualiza tu apodo.",
+            description = "Cambia el apodo visible del usuario autenticado. El nombre de usuario usado para iniciar sesión no cambia."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Apodo actualizado con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = UsuarioResumoDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El apodo es inválido (obligatorio, máximo 32 caracteres).",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No autenticado.",
+                    content = @Content
+            )
+    })
+    @PatchMapping("/me")
+    public UsuarioResumoDTO actualizarPerfil(
+            @Parameter(description = "Nuevo apodo, siguiendo el tipo ActualizarPerfilDTO.", required = true)
+            @Valid @RequestBody ActualizarPerfilDTO datos, Authentication auth) {
+        return usuarios.actualizarNombre(auth.getName(), datos.nombre());
     }
 
     @Operation(

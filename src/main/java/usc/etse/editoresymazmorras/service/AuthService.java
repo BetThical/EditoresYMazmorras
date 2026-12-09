@@ -51,6 +51,11 @@ public class AuthService {
     @Transactional
     public UsuarioResumoDTO registrar(RexistroRequestDTO datos) {
         String username = datos.username().trim();
+        // El apodo es opcional: si no se indica (o viene vacío), se usa el username.
+        String nombre = datos.nombre() == null ? "" : datos.nombre().trim();
+        if (nombre.isEmpty()) {
+            nombre = username;
+        }
         String email = datos.email().trim().toLowerCase(Locale.ROOT);
 
         //Hay algunos campos que deben ser únicos.
@@ -65,7 +70,7 @@ public class AuthService {
         Usuario nuevo = new Usuario();
         nuevo.setId(UUID.randomUUID());
         nuevo.setUsername(username);
-        nuevo.setNombre(username);
+        nuevo.setNombre(nombre);
         nuevo.setEmail(email);
         nuevo.setPasswordHash(passwordEncoder.encode(datos.password()));
         nuevo.setRoles(new HashSet<>(Set.of("USER")));

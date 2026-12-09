@@ -37,7 +37,7 @@ public class AuthController {
 
     @Operation(
             summary = "Registrarse.",
-            description = "Usa el nombre de usuario, el correo y la contraseña pasados en el RexistroRequestDTO del cuerpo para registrarse."
+            description = "Usa el nombre de usuario, el correo y la contraseña del RexistroRequestDTO para registrarse. El apodo (nombre) es opcional y, si no se indica, se usa el nombre de usuario."
     )
     @ApiResponses(value = {
             @ApiResponse(

@@ -10,9 +10,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record UsuarioResumoDTO(
         @Schema(description = "Identificador del usuario.", example = "17404e5a-fdce-411a-8362-83bcb6ef3a67")
         UUID id,
-        @Schema(description = "Nombre de usuario.", example = "Xabi777")
+        @Schema(description = "Nombre de usuario (identidad única para iniciar sesión).", example = "Xabi777")
         String username,
-        @Schema(description = "Apodo.", example = "Xabi")
+        @Schema(description = "Apodo visible en la aplicación.", example = "Xabi")
         String nombre,
         @Schema(description = "Roles de autorización del usuario.", example = "[\"USER\"]")
         Set<String> roles) {

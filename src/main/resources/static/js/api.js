@@ -85,11 +85,16 @@ export const api = {
     limpiarSesion,
 
     // --- Autenticación (sin reintento: un 401 aquí son credenciales malas) ---
-    registro: (username, email, password) =>
+    // nombre = apodo visible (opcional); si no se pasa, el servidor usa el username.
+    registro: (username, email, password, nombre) =>
         peticion("/auth/rexistro", {
             method: "POST",
-            body: JSON.stringify({ username, email, password }),
+            body: JSON.stringify({ username, email, password, nombre }),
         }, false),
+
+    // Cambia solo el apodo; el username de autenticación no se toca.
+    actualizarPerfil: (nombre) =>
+        peticion("/usuarios/me", { method: "PATCH", body: JSON.stringify({ nombre }) }),
 
     login: async (username, password) => {
         const datos = await peticion("/auth/login", {

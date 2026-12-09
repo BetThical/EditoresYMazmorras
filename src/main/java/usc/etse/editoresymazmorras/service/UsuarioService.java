@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import usc.etse.editoresymazmorras.exception.NoAutenticadoException;
 import usc.etse.editoresymazmorras.exception.NoEncontradoException;
 import usc.etse.editoresymazmorras.exception.ProhibidoException;
+import usc.etse.editoresymazmorras.dto.UsuarioResumoDTO;
 import usc.etse.editoresymazmorras.model.Usuario;
 import usc.etse.editoresymazmorras.repository.UsuarioRepository;
 
@@ -28,6 +29,15 @@ public class UsuarioService {
         return usuarios.findByUsername(username)
                 .orElseThrow(() -> new NoAutenticadoException("Usuario no autenticado"))
                 .getId();
+    }
+
+    // Actualiza el apodo visible del usuario autenticado (no cambia el username).
+    @Transactional
+    public UsuarioResumoDTO actualizarNombre(String username, String nombre) {
+        Usuario u = usuarios.findByUsername(username)
+                .orElseThrow(() -> new NoAutenticadoException("Usuario no autenticado"));
+        u.setNombre(nombre.trim());
+        return UsuarioResumoDTO.de(u);
     }
 
     //Borra usuarios.

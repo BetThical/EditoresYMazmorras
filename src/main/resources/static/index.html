@@ -48,6 +48,8 @@
             <form id="formRegistro" class="formulario">
                 <input id="regUsuario" autocomplete="username" placeholder="Usuario (3-32)"
                        minlength="3" maxlength="32" required>
+                <input id="regNombre" autocomplete="nickname" placeholder="Apodo (opcional, máx. 32)"
+                       maxlength="32">
                 <input id="regEmail" type="email" autocomplete="email" placeholder="Email" required>
                 <input id="regPassword" type="password" autocomplete="new-password"
                        placeholder="Contraseña (mín. 8)" minlength="8" maxlength="72" required>
@@ -75,6 +77,7 @@
         </section>
 
         <p id="sesion" class="sesion oculto">
+            <button id="cambiarApodo" type="button">Cambiar apodo</button>
             <button id="salir" type="button">Cerrar sesión</button>
         </p>
     </main>
@@ -88,8 +91,18 @@
         const sesion = document.getElementById("sesion");
         const identidad = document.getElementById("identidad");
 
+        let usuarioActual = null;
+
         function mostrarSesion(usuario) {
-            identidad.textContent = usuario ? usuario.username : "";
+            usuarioActual = usuario;
+            if (usuario) {
+                // El apodo (nombre) es lo visible; el username queda como identidad de login.
+                identidad.textContent = usuario.nombre || usuario.username;
+                identidad.title = `Usuario: ${usuario.username}`;
+            } else {
+                identidad.textContent = "";
+                identidad.removeAttribute("title");
+            }
             acceso.classList.toggle("oculto", !!usuario);
             menu.classList.toggle("oculto", !usuario);
             sesion.classList.toggle("oculto", !usuario);
@@ -126,11 +139,28 @@
                     username,
                     document.getElementById("regEmail").value.trim(),
                     document.getElementById("regPassword").value,
+                    document.getElementById("regNombre").value.trim(),
                 );
                 // Tras registrarse, se inicia sesión automáticamente.
                 await entrar(username, document.getElementById("regPassword").value);
             } catch (e) {
                 error.textContent = e.message;
+            }
+        });
+
+        document.getElementById("cambiarApodo").addEventListener("click", async () => {
+            if (!usuarioActual) return;
+            const nuevo = prompt("Nuevo apodo:", usuarioActual.nombre || usuarioActual.username);
+            if (nuevo === null) return;
+            const limpio = nuevo.trim();
+            if (!limpio) {
+                alert("El apodo no puede estar vacío.");
+                return;
+            }
+            try {
+                mostrarSesion(await api.actualizarPerfil(limpio));
+            } catch (e) {
+                alert(e.message);
             }
         });
 
