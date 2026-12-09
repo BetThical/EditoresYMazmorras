@@ -4,14 +4,14 @@
 // Sin copyright: nombres/dibujos propios, nada sacado de un juego existente.
 
 export const OBJETOS = [
-    { id: "pocion_vida", icono: "🧪", nombre: "Poción de vida", vida: 20 },
-    { id: "pocion_fuerza", icono: "💪", nombre: "Poción de fuerza", ataque: 2 },
-    { id: "espada_corta", icono: "🗡️", nombre: "Espada corta", ataque: 3 },
-    { id: "hacha_madera", icono: "🪓", nombre: "Hacha de madera", ataque: 4 },
-    { id: "escudo_madera", icono: "🛡️", nombre: "Escudo de madera", defensa: 2 },
-    { id: "escudo_hierro", icono: "🛡️", nombre: "Escudo de hierro", defensa: 4 },
-    { id: "amuleto", icono: "📿", nombre: "Amuleto del peregrino", defensa: 1 },
-    { id: "anillo", icono: "💍", nombre: "Anillo esmeralda", vida: 5 },
+    { id: "pocion_vida", nombre: "Poción de vida", vida: 20 },
+    { id: "pocion_fuerza", nombre: "Poción de fuerza", ataque: 2 },
+    { id: "espada_corta", nombre: "Espada corta", ataque: 3 },
+    { id: "hacha_madera", nombre: "Hacha de madera", ataque: 4 },
+    { id: "escudo_madera", nombre: "Escudo de madera", defensa: 2 },
+    { id: "escudo_hierro", nombre: "Escudo de hierro", defensa: 4 },
+    { id: "amuleto", nombre: "Amuleto del peregrino", defensa: 1 },
+    { id: "anillo", nombre: "Anillo esmeralda", vida: 5 },
 ];
 
 // Descripción del efecto generada en función de las propiedades de juego.
@@ -31,5 +31,5 @@ export function buscarObjeto(id) {
 
 export function formatearObjeto(id) {
     const o = buscarObjeto(id);
-    return o ? `${o.icono} ${o.nombre} (${descripcion(o)})` : `${id} (desconocido)`;
+    return o ? `${o.nombre} (${descripcion(o)})` : `${id} (desconocido)`;
 }

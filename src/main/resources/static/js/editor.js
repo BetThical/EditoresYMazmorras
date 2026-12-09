@@ -151,7 +151,7 @@ function elegirBotin(actuales) {
             caja.type = "checkbox";
             caja.value = o.id;
             caja.checked = actuales.includes(o.id);
-            etiqueta.append(caja, ` ${o.icono} ${o.nombre}`);
+            etiqueta.append(caja, ` ${o.nombre}`);
             const efecto = document.createElement("small");
             efecto.textContent = descripcion(o);
             efecto.className = "efecto";
@@ -196,7 +196,7 @@ window.addEventListener("mouseup", () => { ratonPulsado = false; });
 const paleta = document.getElementById("paleta");
 for (const tipo of [...TIPOS, "BORRAR"]) {
     const boton = document.createElement("button");
-    boton.textContent = tipo === "BORRAR" ? "🧹 Borrar" : nombre(tipo);
+    boton.textContent = tipo === "BORRAR" ? "Borrar" : nombre(tipo);
     boton.className = "herramienta";
     boton.dataset.tipo = tipo;
     if (tipo !== "BORRAR") {
@@ -299,7 +299,7 @@ document.getElementById("guardar").addEventListener("click", async () => {
     if (!estado.id) { mostrarError(new Error("Crea o carga una mazmorra primero.")); return; }
     try {
         await api.guardarMapa(estado.id, aCeldasDTO());
-        mensajeOk("Mapa guardado ✅");
+        mensajeOk("Mapa guardado.");
     } catch (ev) { mostrarError(ev); }
 });
 

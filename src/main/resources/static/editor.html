@@ -3,29 +3,42 @@
 <head>
     <meta charset="utf-8">
     <title>Editor — Editores y Mazmorras</title>
+    <script>
+        (() => {
+            const guardado = localStorage.getItem("tema");
+            const oscuro = guardado ? guardado === "oscuro"
+                : window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+        })();
+    </script>
     <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
     <header>
         <a href="/">← Volver</a>
         <h1>Editor de mazmorras</h1>
+        <button id="botonTema" class="boton-tema" type="button" aria-pressed="false"></button>
         <span id="mensaje"></span>
     </header>
 
     <main id="editor">
-        <aside id="paleta" aria-label="Herramientas"></aside>
+        <aside id="paleta" aria-label="Herramientas">
+            <h2 class="panel-titulo">Herramientas</h2>
+        </aside>
 
         <canvas id="lienzo"></canvas>
 
         <aside id="controles">
+            <h2 class="panel-titulo">Mazmorra</h2>
             <button id="nueva">Nueva mazmorra</button>
             <button id="cargar">Cargar por id</button>
-            <button id="guardar">💾 Guardar</button>
-            <a id="jugar" class="enlace-boton" href="jugar.html">🎮 Jugar esta mazmorra</a>
+            <button id="guardar">Guardar</button>
+            <a id="jugar" class="enlace-boton" href="jugar.html">Jugar esta mazmorra</a>
             <div class="plantas">
                 <button id="plantaAnterior" title="Planta anterior">▲</button>
                 <button id="plantaSiguiente" title="Planta siguiente / nueva">▼</button>
             </div>
+            <p class="ayuda">Pinta con clic o arrastrando. Vuelve a pulsar un cofre para editar su botín.</p>
         </aside>
     </main>
 
@@ -41,6 +54,7 @@
         </div>
     </div>
 
+    <script src="js/tema.js" defer></script>
     <script type="module" src="js/editor.js"></script>
 </body>
 </html>

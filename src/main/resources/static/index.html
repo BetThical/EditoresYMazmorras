@@ -4,18 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Editores y Mazmorras</title>
+    <script>
+        (() => {
+            const guardado = localStorage.getItem("tema");
+            const oscuro = guardado ? guardado === "oscuro"
+                : window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+        })();
+    </script>
     <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
     <header>
-        <h1>⚔️ Editores y Mazmorras</h1>
+        <h1>Editores y Mazmorras</h1>
+        <button id="botonTema" class="boton-tema" type="button" aria-pressed="false"></button>
         <span id="identidad"></span>
     </header>
 
     <main>
+        <!-- Portada: siempre visible -->
+        <section id="portada">
+            <p class="eyebrow">Roguelike por turnos</p>
+            <h1>Editores y Mazmorras</h1>
+            <p>Diseña mazmorras, compártelas y juega las de la comunidad.</p>
+        </section>
+
         <!-- Login / registro: visible mientras no haya sesión JWT -->
         <section id="acceso" class="oculto">
+            <p class="eyebrow">Tu cuenta</p>
             <h2>Iniciar sesión</h2>
+            <p class="acceso-intro">Entra para crear y jugar mazmorras con la comunidad.</p>
             <form id="formLogin" class="formulario">
                 <input id="loginUsuario" autocomplete="username" placeholder="Usuario" required>
                 <input id="loginPassword" type="password" autocomplete="current-password"
@@ -24,7 +42,7 @@
             </form>
             <p id="errorLogin" class="error"></p>
 
-            <hr>
+            <div class="separador" aria-hidden="true"><span>o</span></div>
 
             <h2>Crear cuenta</h2>
             <form id="formRegistro" class="formulario">
@@ -39,15 +57,21 @@
         </section>
 
         <!-- Pantalla principal: dos zonas -->
-        <section id="menu" class="zonas oculto">
-            <a class="zona" href="editor.html">
-                <h2>🛠️ Editor</h2>
-                <p>Crea y diseña tus mazmorras: celdas, cofres y trampas.</p>
-            </a>
-            <a class="zona" href="jugar.html">
-                <h2>🎮 Jugar</h2>
-                <p>Recorre las mazmorras de la comunidad y enfréntate a sus enemigos.</p>
-            </a>
+        <section id="menu" class="menu oculto">
+            <div class="zonas">
+                <a class="zona" href="editor.html">
+                    <span class="zona-etiqueta">Construir</span>
+                    <h2>Editor</h2>
+                    <p>Crea y diseña tus mazmorras: celdas, cofres y trampas.</p>
+                    <span class="zona-cta">Abrir editor</span>
+                </a>
+                <a class="zona" href="jugar.html">
+                    <span class="zona-etiqueta">Explorar</span>
+                    <h2>Jugar</h2>
+                    <p>Recorre las mazmorras de la comunidad y enfréntate a sus enemigos.</p>
+                    <span class="zona-cta">Explorar mazmorras</span>
+                </a>
+            </div>
         </section>
 
         <p id="sesion" class="sesion oculto">
@@ -55,6 +79,7 @@
         </p>
     </main>
 
+    <script src="js/tema.js" defer></script>
     <script type="module">
         import { api } from "./js/api.js";
 
@@ -64,7 +89,7 @@
         const identidad = document.getElementById("identidad");
 
         function mostrarSesion(usuario) {
-            identidad.textContent = usuario ? `👤 ${usuario.username}` : "";
+            identidad.textContent = usuario ? usuario.username : "";
             acceso.classList.toggle("oculto", !!usuario);
             menu.classList.toggle("oculto", !usuario);
             sesion.classList.toggle("oculto", !usuario);

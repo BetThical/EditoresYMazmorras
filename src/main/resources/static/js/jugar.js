@@ -23,6 +23,13 @@ const estado = {
     terminado: false,
 };
 
+const finModal = document.getElementById("finPartida");
+const finPanel = document.getElementById("finPanel");
+const finTitulo = document.getElementById("finTitulo");
+const finTexto = document.getElementById("finTexto");
+const finDatos = document.getElementById("finDatos");
+const barraVida = document.getElementById("barraVida");
+
 // ---------- Estado derivado ----------
 
 function usuarioId() {
@@ -106,12 +113,68 @@ function pintarHud() {
     document.getElementById("planta").textContent = jugador ? jugador.planta + 1 : "-";
     document.getElementById("enemigos").textContent = estado.juego ? contarEnemigos(estado.juego) : "-";
     document.getElementById("idPartida").textContent = estado.juego ? estado.juego.id : "-";
+
+    if (jugador && jugador.saludmax) {
+        const pct = Math.max(0, Math.min(100, (jugador.salud / jugador.saludmax) * 100));
+        barraVida.style.width = `${pct}%`;
+        barraVida.classList.toggle("media", pct <= 60 && pct > 30);
+        barraVida.classList.toggle("baja", pct <= 30);
+    } else {
+        barraVida.style.width = "0%";
+        barraVida.classList.remove("media", "baja");
+    }
 }
 
 function mensaje(texto, error = false) {
     const el = document.getElementById("mensaje");
     el.textContent = texto;
     el.classList.toggle("error", error);
+}
+
+function destelloCanvas(clase) {
+    canvas.classList.remove(clase);
+    void canvas.offsetWidth; // reinicia la animación
+    canvas.classList.add(clase);
+}
+
+// ---------- Fin de partida ----------
+
+function datoFin(etiqueta, valor) {
+    const span = document.createElement("span");
+    span.append(`${etiqueta} `);
+    const b = document.createElement("b");
+    b.textContent = valor;
+    span.append(b);
+    return span;
+}
+
+function mostrarFin(resultado) {
+    if (!estado.juego || !finModal.classList.contains("oculto")) return;
+
+    const victoria = resultado === "VICTORIA";
+    const jugador = yo();
+
+    finPanel.classList.toggle("victoria", victoria);
+    finPanel.classList.toggle("derrota", !victoria);
+    finTitulo.textContent = victoria ? "¡Mazmorra superada!" : "Te han derrotado";
+    finTexto.textContent = victoria
+        ? "Has salido con vida. ¿Te atreves con otra?"
+        : "No pasa nada: vuelve a intentarlo o elige otra mazmorra.";
+
+    finDatos.replaceChildren();
+    if (jugador) {
+        finDatos.append(datoFin("Planta", String(jugador.planta + 1)));
+        finDatos.append(datoFin("Vida", `${Math.max(0, jugador.salud)}/${jugador.saludmax}`));
+    }
+    finDatos.append(datoFin("Enemigos restantes", String(contarEnemigos(estado.juego))));
+
+    finModal.classList.remove("oculto");
+    // Enfocamos el panel, no un botón: si venías pulsando espacio no reinicias sin querer.
+    finPanel.focus();
+}
+
+function ocultarFin() {
+    finModal.classList.add("oculto");
 }
 
 // ---------- Selector de mazmorras ----------
@@ -189,12 +252,12 @@ function renderLista() {
     }
 }
 
-function botonVoto(m, valor, icono) {
+function botonVoto(m, valor, simbolo) {
     const boton = document.createElement("button");
     boton.className = "voto";
     boton.dataset.valor = valor;
     boton.title = valor > 0 ? "Votar positivo" : "Votar negativo";
-    boton.textContent = icono;
+    boton.textContent = simbolo;
     boton.addEventListener("click", () => votar(m, valor));
     return boton;
 }
@@ -219,7 +282,7 @@ function tarjetaMazmorra(m) {
 
     const votos = document.createElement("div");
     votos.className = "mazmorra-votos";
-    votos.append(botonVoto(m, 1, "👍"), botonVoto(m, -1, "👎"));
+    votos.append(botonVoto(m, 1, "▲"), botonVoto(m, -1, "▼"));
 
     const puntos = document.createElement("span");
     puntos.className = "puntuacion";
@@ -237,7 +300,7 @@ function tarjetaMazmorra(m) {
 
     const jugar = document.createElement("button");
     jugar.className = "principal";
-    jugar.textContent = "▶ Jugar";
+    jugar.textContent = "Jugar";
     jugar.addEventListener("click", () => empezar(m.id));
     acciones.appendChild(jugar);
 
@@ -245,12 +308,12 @@ function tarjetaMazmorra(m) {
         const editar = document.createElement("a");
         editar.className = "enlace-boton";
         editar.href = `editor.html?id=${m.id}`;
-        editar.textContent = "✏️ Editar";
+        editar.textContent = "Editar";
         acciones.appendChild(editar);
 
         const borrar = document.createElement("button");
         borrar.className = "borrar";
-        borrar.textContent = "🗑 Borrar";
+        borrar.textContent = "Borrar";
         borrar.addEventListener("click", () => borrarMazmorra(m));
         acciones.appendChild(borrar);
     }
@@ -310,16 +373,21 @@ function aplicarTurno(nuevo, accion, contexto = {}) {
             ? `Bajas a la planta ${yoDespues.planta + 1}.`
             : "No hay más plantas.");
     }
+    let danoRecibido = 0;
     if (yoAntes && yoDespues) {
         const dano = (yoAntes.salud ?? 0) - (yoDespues.salud ?? 0);
-        if (dano > 0) eventos.push(`Has recibido ${dano} de daño.`);
+        if (dano > 0) {
+            danoRecibido = dano;
+            eventos.push(`Has recibido ${dano} de daño.`);
+        }
         if (!estado.terminado && accion.startsWith("MOV")
                 && yoAntes.posx === yoDespues.posx && yoAntes.posy === yoDespues.posy) {
             eventos.push("Algo bloquea el paso.");
         }
     }
-    if (contarEnemigos(antes) > contarEnemigos(nuevo)) {
-        eventos.push("¡Enemigo derrotado!");
+    const enemigoDerrotado = contarEnemigos(antes) > contarEnemigos(nuevo);
+    if (enemigoDerrotado) {
+        eventos.push("Enemigo derrotado.");
     }
     if (estadoNuevo === "VICTORIA") {
         eventos.push("¡Victoria! Has superado la mazmorra.");
@@ -330,6 +398,16 @@ function aplicarTurno(nuevo, accion, contexto = {}) {
     mensaje(eventos.join(" "));
     dibujar();
     pintarHud();
+
+    if (danoRecibido > 0) destelloCanvas("golpe");
+    else if (enemigoDerrotado || estadoNuevo === "VICTORIA") destelloCanvas("brillo");
+
+    if (estado.terminado) {
+        const final = estadoNuevo;
+        setTimeout(() => {
+            if (estado.juego === nuevo) mostrarFin(final);
+        }, 240);
+    }
 }
 
 async function enviar(accion, contexto = {}) {
@@ -425,6 +503,8 @@ canvas.addEventListener("mouseleave", () => {
 // ---------- Arranque / abandono ----------
 
 function mostrarPartida(juego) {
+    ocultarFin();
+    canvas.classList.remove("golpe", "brillo");
     estado.juego = juego;
     const fin = estadoDe(juego);
     estado.terminado = fin !== "JUGANDO";
@@ -436,11 +516,17 @@ function mostrarPartida(juego) {
         : fin === "DERROTA" ? "Has caído. La partida ha terminado." : "");
     dibujar();
     pintarHud();
+    if (fin !== "JUGANDO") {
+        setTimeout(() => {
+            if (estado.juego === juego) mostrarFin(fin);
+        }, 300);
+    }
 }
 
 async function empezar(mazmorra) {
     const errorInicio = document.getElementById("errorInicio");
     errorInicio.textContent = "";
+    ocultarFin();
 
     if (!Number.isInteger(mazmorra) || mazmorra <= 0) {
         errorInicio.textContent = "Id de mazmorra no válido.";
@@ -462,7 +548,8 @@ document.getElementById("formJuego").addEventListener("submit", (ev) => {
     empezar(Number(document.getElementById("idMazmorra").value));
 });
 
-document.getElementById("salir").addEventListener("click", () => {
+function volverAlInicio() {
+    ocultarFin();
     estado.juego = null;
     estado.terminado = false;
     document.getElementById("partida").classList.add("oculto");
@@ -470,6 +557,26 @@ document.getElementById("salir").addEventListener("click", () => {
     document.getElementById("infoCelda").textContent = "";
     history.replaceState(null, "", location.pathname);
     mensaje("");
+    cargarMazmorras();
+}
+
+document.getElementById("salir").addEventListener("click", volverAlInicio);
+document.getElementById("finVolver").addEventListener("click", volverAlInicio);
+document.getElementById("finReintentar").addEventListener("click", () => {
+    const mazmorra = estado.juego?.mazmorra;
+    ocultarFin();
+    if (mazmorra) empezar(mazmorra);
+});
+
+finModal.addEventListener("click", (ev) => {
+    if (ev.target === finModal) volverAlInicio();
+});
+
+document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !finModal.classList.contains("oculto")) {
+        ev.preventDefault();
+        volverAlInicio();
+    }
 });
 
 // Si no hay sesión JWT, no se puede jugar: volver al login.

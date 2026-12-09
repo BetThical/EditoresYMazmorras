@@ -4,22 +4,35 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Jugar — Editores y Mazmorras</title>
+    <script>
+        (() => {
+            const guardado = localStorage.getItem("tema");
+            const oscuro = guardado ? guardado === "oscuro"
+                : window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+        })();
+    </script>
     <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
     <header>
         <a href="/">← Volver</a>
         <h1>Jugar</h1>
+        <button id="botonTema" class="boton-tema" type="button" aria-pressed="false"></button>
         <span id="mensaje"></span>
     </header>
 
     <main id="juego">
         <!-- Pantalla de inicio: elegir mazmorra -->
         <section id="inicio">
-            <h2>Elige una mazmorra</h2>
+            <div class="inicio-cabecera">
+                <p class="eyebrow">Mazmorras de la comunidad</p>
+                <h2>Elige una mazmorra</h2>
+                <p class="ayuda">Busca, vota y elige tu próxima mazmorra.</p>
+            </div>
 
             <div class="filtros-mazmorras">
-                <input id="buscarMazmorra" type="search" placeholder="🔍 Buscar por nombre…"
+                <input id="buscarMazmorra" type="search" placeholder="Buscar por nombre…"
                        aria-label="Buscar mazmorra por nombre">
                 <select id="filtroCreador" aria-label="Filtrar por creador">
                     <option value="todas">Todas las mazmorras</option>
@@ -51,25 +64,45 @@
         <section id="partida" class="oculto">
             <canvas id="lienzoJuego"></canvas>
             <aside id="panelJuego">
+                <h2 class="panel-titulo">Estado</h2>
                 <div id="hud">
-                    <p>Vida <b id="vida">-</b></p>
-                    <p>Ataque <b id="ataque">-</b></p>
-                    <p>Defensa <b id="defensa">-</b></p>
-                    <p>Planta <b id="planta">-</b></p>
-                    <p>Enemigos <b id="enemigos">-</b></p>
+                    <div class="hud-stat"><span>Vida</span><b id="vida">-</b></div>
+                    <div class="hud-barra" aria-hidden="true"><div id="barraVida"></div></div>
+                    <div class="hud-stat"><span>Ataque</span><b id="ataque">-</b></div>
+                    <div class="hud-stat"><span>Defensa</span><b id="defensa">-</b></div>
+                    <div class="hud-stat"><span>Planta</span><b id="planta">-</b></div>
+                    <div class="hud-stat"><span>Enemigos</span><b id="enemigos">-</b></div>
                 </div>
-                <p class="ayuda">
-                    Flechas o WASD: moverte. Camina contra un enemigo para atacarlo.
-                    Espacio: esperar un turno.
-                </p>
+
+                <div class="leyenda">
+                    <span><kbd>WASD</kbd> / <kbd>↑ ↓ ← →</kbd> moverte</span>
+                    <span>Camina contra un enemigo para atacarlo</span>
+                    <span><kbd>Espacio</kbd> esperar un turno</span>
+                </div>
+
                 <p id="infoCelda" class="info"></p>
                 <p id="turno" class="oculto">Turno en curso…</p>
-                <p class="ayuda">Partida #<span id="idPartida">-</span></p>
+                <p class="ayuda partida-id">Partida #<span id="idPartida">-</span></p>
                 <button id="salir">Abandonar</button>
             </aside>
         </section>
     </main>
 
+    <!-- Aviso de fin de partida -->
+    <div id="finPartida" class="dialogo oculto" role="dialog" aria-modal="true" aria-labelledby="finTitulo">
+        <div id="finPanel" class="dialogo-contenido fin-partida" tabindex="-1">
+            <span class="fin-adorno" aria-hidden="true"></span>
+            <h2 id="finTitulo">Has caído</h2>
+            <p id="finTexto" class="fin-texto"></p>
+            <div id="finDatos" class="fin-datos"></div>
+            <div class="dialogo-acciones fin-acciones">
+                <button id="finReintentar" class="principal">Reintentar</button>
+                <button id="finVolver">Elegir otra mazmorra</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/tema.js" defer></script>
     <script type="module" src="js/jugar.js"></script>
 </body>
 </html>
