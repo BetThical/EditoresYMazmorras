@@ -155,7 +155,7 @@ public class JuegoController {
             @ApiResponse(
                     responseCode = "204",
                     description = "Juego eliminado con éxito.",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = JuegoDetalleDTO.class))
+                    content = @Content
             ),
             @ApiResponse(
                     responseCode = "404",
