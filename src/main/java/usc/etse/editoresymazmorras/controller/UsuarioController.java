@@ -12,7 +12,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import usc.etse.editoresymazmorras.dto.ActualizarPerfilDTO;
-import usc.etse.editoresymazmorras.dto.UsuarioResumoDTO;
+import usc.etse.editoresymazmorras.dto.CambiarPasswordDTO;
+import usc.etse.editoresymazmorras.dto.PerfilActualizadoDTO;
+import usc.etse.editoresymazmorras.dto.TokenResponseDTO;
+import usc.etse.editoresymazmorras.service.AuthService;
 import usc.etse.editoresymazmorras.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,33 +25,36 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-// La creación de cuentas vive en /auth/rexistro; aquí se actualiza el apodo
-// y se borra la propia cuenta (protegido por JWT).
-@Tag(name = "Usuarios", description = "Parte de la API con la edición del apodo y el borrado de la cuenta.")
+// La creación de cuentas vive en /auth/rexistro; aquí se edita el perfil
+// (usuario, apodo y contraseña) y se borra la propia cuenta (protegido por JWT).
+@Tag(name = "Usuarios", description = "Parte de la API con la edición del perfil y el borrado de la cuenta.")
 @RestController
 @RequestMapping("/usuarios")
 @PreAuthorize("hasRole('USER')")
 public class UsuarioController {
 
     private final UsuarioService usuarios;
+    private final AuthService auth;
 
-    public UsuarioController(UsuarioService usuarios) {
+    public UsuarioController(UsuarioService usuarios, AuthService auth) {
         this.usuarios = usuarios;
+        this.auth = auth;
     }
 
     @Operation(
-            summary = "Actualiza tu apodo.",
-            description = "Cambia el apodo visible del usuario autenticado. El nombre de usuario usado para iniciar sesión no cambia."
+            summary = "Actualiza tu perfil.",
+            description = "Cambia el nombre de usuario y/o el apodo del usuario autenticado. "
+                    + "Si cambia el nombre de usuario, la respuesta incluye tokens nuevos porque el anterior deja de ser válido."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Apodo actualizado con éxito.",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = UsuarioResumoDTO.class))
+                    description = "Perfil actualizado con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = PerfilActualizadoDTO.class))
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El apodo es inválido (obligatorio, máximo 32 caracteres).",
+                    description = "Los datos son inválidos o el nombre de usuario ya está en uso.",
                     content = @Content
             ),
             @ApiResponse(
@@ -58,10 +64,39 @@ public class UsuarioController {
             )
     })
     @PatchMapping("/me")
-    public UsuarioResumoDTO actualizarPerfil(
-            @Parameter(description = "Nuevo apodo, siguiendo el tipo ActualizarPerfilDTO.", required = true)
+    public PerfilActualizadoDTO actualizarPerfil(
+            @Parameter(description = "Nuevos datos del perfil, siguiendo el tipo ActualizarPerfilDTO.", required = true)
             @Valid @RequestBody ActualizarPerfilDTO datos, Authentication auth) {
-        return usuarios.actualizarNombre(auth.getName(), datos.nombre());
+        return this.auth.actualizarPerfil(auth.getName(), datos);
+    }
+
+    @Operation(
+            summary = "Cambia tu contraseña.",
+            description = "Comprueba la contraseña actual, guarda la nueva y cierra el resto de sesiones. "
+                    + "Devuelve tokens nuevos para mantener esta sesión."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Contraseña actualizada con éxito.",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = TokenResponseDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "La contraseña actual no es correcta o la nueva no es válida.",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No autenticado.",
+                    content = @Content
+            )
+    })
+    @PatchMapping("/me/password")
+    public TokenResponseDTO cambiarPassword(
+            @Parameter(description = "Contraseña actual y nueva, siguiendo el tipo CambiarPasswordDTO.", required = true)
+            @Valid @RequestBody CambiarPasswordDTO datos, Authentication auth) {
+        return this.auth.cambiarPassword(auth.getName(), datos);
     }
 
     @Operation(

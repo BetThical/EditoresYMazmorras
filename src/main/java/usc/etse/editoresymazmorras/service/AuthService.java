@@ -19,6 +19,11 @@ import usc.etse.editoresymazmorras.dto.LoginRequestDTO;
 import usc.etse.editoresymazmorras.dto.RexistroRequestDTO;
 import usc.etse.editoresymazmorras.dto.TokenResponseDTO;
 import usc.etse.editoresymazmorras.dto.UsuarioResumoDTO;
+import usc.etse.editoresymazmorras.dto.ActualizarPerfilDTO;
+import usc.etse.editoresymazmorras.dto.CambiarPasswordDTO;
+import usc.etse.editoresymazmorras.dto.PerfilActualizadoDTO;
+import usc.etse.editoresymazmorras.exception.NoAutenticadoException;
+import usc.etse.editoresymazmorras.exception.PeticionInvalidaException;
 import usc.etse.editoresymazmorras.model.RefreshToken;
 import usc.etse.editoresymazmorras.model.Usuario;
 import usc.etse.editoresymazmorras.repository.RefreshTokenRepository;
@@ -137,6 +142,62 @@ public class AuthService {
         Usuario u = usuarios.findByUsername(username)
                 .orElseThrow(() -> new BadCredentialsException("Usuario no autenticado"));
         return UsuarioResumoDTO.de(u);
+    }
+
+    //Actualiza usuario y/o apodo. Si cambia el username hay que renovar la sesión
+    //porque el subject de los JWT antiguos deja de existir.
+    @Transactional
+    public PerfilActualizadoDTO actualizarPerfil(String usernameActual, ActualizarPerfilDTO datos) {
+        Usuario u = usuarios.findByUsername(usernameActual)
+                .orElseThrow(() -> new NoAutenticadoException("Usuario no autenticado"));
+
+        String nuevoUsername = datos.username() == null ? null : datos.username().trim();
+        String nuevoNombre = datos.nombre() == null ? null : datos.nombre().trim();
+
+        boolean cambiaUsername = nuevoUsername != null && !nuevoUsername.isEmpty()
+                && !nuevoUsername.equals(u.getUsername());
+        boolean cambiaNombre = nuevoNombre != null && !nuevoNombre.equals(u.getNombre());
+
+        if (cambiaUsername) {
+            if (usuarios.existsByUsername(nuevoUsername)) {
+                throw new IllegalArgumentException("El nombre de usuario ya está en uso");
+            }
+            u.setUsername(nuevoUsername);
+        }
+        if (cambiaNombre) {
+            //Un apodo vacío vuelve a usar el nombre de usuario.
+            u.setNombre(nuevoNombre.isEmpty() ? u.getUsername() : nuevoNombre);
+        }
+
+        TokenResponseDTO tokens = null;
+        if (cambiaUsername) {
+            refreshTokens.deleteByUsuario(u);
+            tokens = new TokenResponseDTO(
+                    jwtService.generateToken(u.getUsername(), List.copyOf(u.getRoles())),
+                    generarRefreshToken(u.getUsername()));
+        }
+        return new PerfilActualizadoDTO(UsuarioResumoDTO.de(u), tokens);
+    }
+
+    //Cambia la contraseña tras comprobar la actual. Cierra el resto de sesiones.
+    @Transactional
+    public TokenResponseDTO cambiarPassword(String usernameActual, CambiarPasswordDTO datos) {
+        Usuario u = usuarios.findByUsername(usernameActual)
+                .orElseThrow(() -> new NoAutenticadoException("Usuario no autenticado"));
+
+        if (!passwordEncoder.matches(datos.passwordActual(), u.getPasswordHash())) {
+            throw new PeticionInvalidaException("La contraseña actual no es correcta");
+        }
+        if (datos.passwordActual().equals(datos.passwordNueva())) {
+            throw new PeticionInvalidaException("La nueva contraseña debe ser distinta de la actual");
+        }
+
+        u.setPasswordHash(passwordEncoder.encode(datos.passwordNueva()));
+        //Se revocan todos los refresh tokens y se emite uno nuevo para esta sesión.
+        refreshTokens.deleteByUsuario(u);
+        return new TokenResponseDTO(
+                jwtService.generateToken(u.getUsername(), List.copyOf(u.getRoles())),
+                generarRefreshToken(u.getUsername()));
     }
 
     //Genera el token de refresco.

@@ -2,6 +2,7 @@
 // Ser serialization de ida y vuelta con CeldaDTO { x, y, planta, tipo, objetos }.
 
 import { api } from "./api.js";
+import { montarPerfil } from "./perfil.js";
 import { sellarSprite, sprites } from "./sprites.js";
 import { OBJETOS, descripcion } from "./objetos.js";
 import { nombre } from "./tipos.js";
@@ -10,6 +11,7 @@ import { nombre } from "./tipos.js";
 if (!api.estaIdentificado()) {
     location.replace("/");
 }
+montarPerfil();
 
 // ---------- Constantes ----------
 

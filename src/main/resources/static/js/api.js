@@ -92,9 +92,17 @@ export const api = {
             body: JSON.stringify({ username, email, password, nombre }),
         }, false),
 
-    // Cambia solo el apodo; el username de autenticación no se toca.
-    actualizarPerfil: (nombre) =>
-        peticion("/usuarios/me", { method: "PATCH", body: JSON.stringify({ nombre }) }),
+    // Cambia usuario y/o apodo. Devuelve {usuario, tokens}; tokens solo si cambió el username.
+    actualizarPerfil: (datos) =>
+        peticion("/usuarios/me", { method: "PATCH", body: JSON.stringify(datos) }),
+
+    cambiarPassword: (passwordActual, passwordNueva) =>
+        peticion("/usuarios/me/password", {
+            method: "PATCH",
+            body: JSON.stringify({ passwordActual, passwordNueva }),
+        }),
+
+    guardarTokens,
 
     login: async (username, password) => {
         const datos = await peticion("/auth/login", {

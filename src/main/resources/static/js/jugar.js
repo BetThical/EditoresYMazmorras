@@ -4,6 +4,7 @@
 // el estado que devuelve la API.
 
 import { api } from "./api.js";
+import { montarPerfil } from "./perfil.js";
 import { sellarSprite } from "./sprites.js";
 import { esEnemigo, nombre } from "./tipos.js";
 import { formatearObjeto } from "./objetos.js";
@@ -595,6 +596,8 @@ async function arrancar() {
             return;
         }
     }
+
+    montarPerfil();
 
     await cargarMazmorras();
 

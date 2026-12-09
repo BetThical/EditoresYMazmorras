@@ -230,7 +230,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     box-shadow: 0 8px 22px rgba(207, 106, 48, 0.28);
 }
 
-.boton-tema {
+.boton-tema, .boton-perfil {
     flex: none;
     padding: 0.38rem 0.8rem;
     border-radius: 999px;
@@ -240,7 +240,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     box-shadow: none;
 }
 
-.boton-tema:hover {
+.boton-tema:hover, .boton-perfil:hover {
     background: var(--acento-suave);
     color: var(--acento-oscuro);
     border-color: var(--acento);
@@ -601,6 +601,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     flex-wrap: wrap;
     gap: 0.5rem;
     justify-content: flex-end;
+}
+
+/* ---------- Perfil ---------- */
+
+.perfil .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+}
+
+.perfil .campo input { color: var(--texto); }
+
+.perfil .ayuda {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 0.82rem;
+}
+
+.perfil-separador {
+    width: 100%;
+    margin: 0.1rem 0;
+    border: 0;
+    border-top: 1px solid var(--panel-borde);
 }
 
 /* ---------- Fin de partida ---------- */

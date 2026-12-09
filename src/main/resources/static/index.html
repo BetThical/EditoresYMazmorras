@@ -77,7 +77,6 @@
         </section>
 
         <p id="sesion" class="sesion oculto">
-            <button id="cambiarApodo" type="button">Cambiar apodo</button>
             <button id="salir" type="button">Cerrar sesión</button>
         </p>
     </main>
@@ -85,24 +84,29 @@
     <script src="js/tema.js" defer></script>
     <script type="module">
         import { api } from "./js/api.js";
+        import { montarPerfil } from "./js/perfil.js";
 
         const acceso = document.getElementById("acceso");
         const menu = document.getElementById("menu");
         const sesion = document.getElementById("sesion");
         const identidad = document.getElementById("identidad");
 
-        let usuarioActual = null;
+        let perfilMontado = false;
 
         function mostrarSesion(usuario) {
-            usuarioActual = usuario;
             if (usuario) {
                 // El apodo (nombre) es lo visible; el username queda como identidad de login.
                 identidad.textContent = usuario.nombre || usuario.username;
                 identidad.title = `Usuario: ${usuario.username}`;
+                if (!perfilMontado) {
+                    perfilMontado = true;
+                    montarPerfil({ alActualizar: mostrarSesion });
+                }
             } else {
                 identidad.textContent = "";
                 identidad.removeAttribute("title");
             }
+            document.getElementById("botonPerfil")?.classList.toggle("oculto", !usuario);
             acceso.classList.toggle("oculto", !!usuario);
             menu.classList.toggle("oculto", !usuario);
             sesion.classList.toggle("oculto", !usuario);
@@ -145,22 +149,6 @@
                 await entrar(username, document.getElementById("regPassword").value);
             } catch (e) {
                 error.textContent = e.message;
-            }
-        });
-
-        document.getElementById("cambiarApodo").addEventListener("click", async () => {
-            if (!usuarioActual) return;
-            const nuevo = prompt("Nuevo apodo:", usuarioActual.nombre || usuarioActual.username);
-            if (nuevo === null) return;
-            const limpio = nuevo.trim();
-            if (!limpio) {
-                alert("El apodo no puede estar vacío.");
-                return;
-            }
-            try {
-                mostrarSesion(await api.actualizarPerfil(limpio));
-            } catch (e) {
-                alert(e.message);
             }
         });
 
