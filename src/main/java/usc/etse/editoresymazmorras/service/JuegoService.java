@@ -496,6 +496,7 @@ public class JuegoService {
             for(Jugador jugador:ju){
                 if(jugador.getId().getUsuario().equals(usuario)){
                     listadto.add(JuegoDTO.de(j));
+                    break;
                 }
             }
         }
