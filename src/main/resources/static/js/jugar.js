@@ -390,6 +390,12 @@ function tarjetaJuego(j) {
     continuar.addEventListener("click", () => continuarJuego(j.id));
     acciones.appendChild(continuar);
 
+    const borrar = document.createElement("button");
+    borrar.className = "borrar";
+    borrar.textContent = "Eliminar";
+    borrar.addEventListener("click", () => borrarJuego(j));
+    acciones.appendChild(borrar);
+
     articulo.append(cabecera, meta, acciones);
     return articulo;
 }
@@ -429,6 +435,19 @@ async function continuarJuego(id) {
         mostrarPartida(await api.getJuego(id));
     } catch (e) {
         errorInicio.textContent = e.message;
+    }
+}
+
+async function borrarJuego(j) {
+    const aviso = `¿Eliminar la partida #${j.id} de «${nombreMazmorra(j.mazmorra)}»? `
+        + "Esta acción no se puede deshacer.";
+    if (!confirm(aviso)) return;
+    try {
+        await api.eliminarJuego(j.id);
+        mensaje(`Partida #${j.id} eliminada.`);
+        await cargarJuegos();
+    } catch (e) {
+        mensaje(e.message, true);
     }
 }
 
@@ -644,6 +663,18 @@ function volverAlInicio() {
 }
 
 document.getElementById("salir").addEventListener("click", volverAlInicio);
+document.getElementById("eliminarPartida").addEventListener("click", async () => {
+    const juego = estado.juego;
+    if (!juego) return;
+    if (!confirm(`¿Eliminar la partida #${juego.id}? Esta acción no se puede deshacer.`)) return;
+    try {
+        await api.eliminarJuego(juego.id);
+        volverAlInicio();
+        mensaje(`Partida #${juego.id} eliminada.`);
+    } catch (e) {
+        mensaje(e.message, true);
+    }
+});
 document.getElementById("finVolver").addEventListener("click", volverAlInicio);
 document.getElementById("finReintentar").addEventListener("click", () => {
     const mazmorra = estado.juego?.mazmorra;

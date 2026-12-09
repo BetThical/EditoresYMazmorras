@@ -1046,14 +1046,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     font-size: 0.76rem;
 }
 
-#salir {
+#salir, #eliminarPartida {
     align-self: stretch;
     background: transparent;
     box-shadow: none;
     color: var(--texto-suave);
 }
 
-#salir:hover {
+#salir:hover, #eliminarPartida:hover {
     border-color: var(--error);
     color: var(--error);
     background: var(--error-suave);

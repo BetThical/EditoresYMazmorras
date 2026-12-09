@@ -159,6 +159,8 @@ export const api = {
     crearJuego: (mazmorra) =>
         peticion("/juegos", { method: "POST", body: JSON.stringify({ mazmorra }) }),
 
+    eliminarJuego: (id) => peticion(`/juegos/${id}`, { method: "DELETE" }),
+
     getJuego: (id) => peticion(`/juegos/${id}`),
 
     // Una acción = un turno; el cuerpo es el nombre del TipoAccion ("MOVU", "ATD"...).
