@@ -153,6 +153,9 @@ export const api = {
         }),
 
     // --- Juego ---
+    // Solo devuelve las partidas del usuario autenticado (lo filtra el backend).
+    listarJuegos: () => peticion("/juegos"),
+
     crearJuego: (mazmorra) =>
         peticion("/juegos", { method: "POST", body: JSON.stringify({ mazmorra }) }),
 

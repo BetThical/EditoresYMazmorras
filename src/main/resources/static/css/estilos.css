@@ -754,6 +754,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     scrollbar-width: thin;
 }
 
+#listaJuegos { max-height: 30vh; }
+
+.partidas-abiertas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.separador-seccion {
+    width: 100%;
+    margin: 0.3rem 0;
+    border: 0;
+    border-top: 1px solid var(--panel-borde);
+}
+
+.mazmorra.juego-abierto { border-left-color: var(--verde); }
+
+.mazmorra.juego-abierto:hover { border-left-color: var(--verde-oscuro); }
+
 .mazmorra {
     display: flex;
     flex-direction: column;

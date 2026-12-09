@@ -188,6 +188,7 @@ const buscarMazmorra = document.getElementById("buscarMazmorra");
 
 let mazmorras = [];
 let cargandoLista = false;
+const nombresMazmorras = new Map();
 
 function puntuacion(m) {
     return (m.upvotes ?? 0) - (m.downvotes ?? 0);
@@ -217,6 +218,7 @@ async function cargarMazmorras() {
     try {
         const creador = filtroCreador.value === "mias" ? usuarioId() : null;
         mazmorras = await api.listarMazmorras(creador);
+        for (const m of mazmorras) nombresMazmorras.set(Number(m.id), m.nombre);
         estadoLista.textContent = "";
     } catch (e) {
         mazmorras = [];
@@ -350,6 +352,85 @@ async function borrarMazmorra(m) {
 filtroCreador.addEventListener("change", cargarMazmorras);
 ordenMazmorras.addEventListener("change", renderLista);
 buscarMazmorra.addEventListener("input", renderLista);
+
+// ---------- Partidas abiertas ----------
+
+const listaJuegos = document.getElementById("listaJuegos");
+const estadoJuegos = document.getElementById("estadoJuegos");
+
+let juegos = [];
+let cargandoJuegos = false;
+
+function nombreMazmorra(id) {
+    return nombresMazmorras.get(Number(id)) ?? `Mazmorra #${id}`;
+}
+
+function tarjetaJuego(j) {
+    const articulo = document.createElement("article");
+    articulo.className = "mazmorra juego-abierto";
+
+    const cabecera = document.createElement("div");
+    cabecera.className = "mazmorra-cabecera";
+    const titulo = document.createElement("h3");
+    titulo.textContent = nombreMazmorra(j.mazmorra);
+    const id = document.createElement("span");
+    id.className = "mazmorra-id";
+    id.textContent = `Partida #${j.id}`;
+    cabecera.append(titulo, id);
+
+    const meta = document.createElement("p");
+    meta.className = "mazmorra-meta";
+    meta.textContent = `Mazmorra #${j.mazmorra}`;
+
+    const acciones = document.createElement("div");
+    acciones.className = "mazmorra-acciones";
+    const continuar = document.createElement("button");
+    continuar.className = "principal";
+    continuar.textContent = "Continuar";
+    continuar.addEventListener("click", () => continuarJuego(j.id));
+    acciones.appendChild(continuar);
+
+    articulo.append(cabecera, meta, acciones);
+    return articulo;
+}
+
+function renderJuegos() {
+    listaJuegos.replaceChildren();
+    if (!juegos.length) {
+        const vacio = document.createElement("p");
+        vacio.className = "ayuda vacio";
+        vacio.textContent = "No tienes partidas abiertas. Elige una mazmorra para empezar.";
+        listaJuegos.appendChild(vacio);
+        return;
+    }
+    for (const j of juegos) listaJuegos.appendChild(tarjetaJuego(j));
+}
+
+async function cargarJuegos() {
+    if (cargandoJuegos) return;
+    cargandoJuegos = true;
+    estadoJuegos.textContent = "Cargando partidas…";
+    try {
+        juegos = await api.listarJuegos();
+        estadoJuegos.textContent = "";
+    } catch (e) {
+        juegos = [];
+        estadoJuegos.textContent = e.message;
+    } finally {
+        cargandoJuegos = false;
+        renderJuegos();
+    }
+}
+
+async function continuarJuego(id) {
+    const errorInicio = document.getElementById("errorInicio");
+    errorInicio.textContent = "";
+    try {
+        mostrarPartida(await api.getJuego(id));
+    } catch (e) {
+        errorInicio.textContent = e.message;
+    }
+}
 
 // ---------- Turnos ----------
 
@@ -559,6 +640,7 @@ function volverAlInicio() {
     history.replaceState(null, "", location.pathname);
     mensaje("");
     cargarMazmorras();
+    cargarJuegos();
 }
 
 document.getElementById("salir").addEventListener("click", volverAlInicio);
@@ -600,6 +682,7 @@ async function arrancar() {
     montarPerfil();
 
     await cargarMazmorras();
+    await cargarJuegos();
 
     const params = new URLSearchParams(location.search);
     const idMazmorra = params.get("mazmorra");
