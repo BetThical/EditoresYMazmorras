@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -485,12 +487,18 @@ public class JuegoService {
         }
     }
 
-    //Devuelve una lista con juegos disponibles.
-    public List<JuegoDTO> listaJuegos() {
+    //Devuelve una lista con juegos disponibles para el usuario.
+    public List<JuegoDTO> listaJuegos(UUID usuario) {
         List<Juego> listabase=juegos.findAll();
         List<JuegoDTO> listadto=new ArrayList<>();
         for(Juego j:listabase){
-            listadto.add(JuegoDTO.de(j));
+            List<Jugador> ju=jugadores.buscarPorJuego(j.getId());
+            for(Jugador jugador:ju){
+                if(jugador.getId().getUsuario().equals(usuario)){
+                    listadto.add(JuegoDTO.de(j));
+                    break;
+                }
+            }
         }
         return listadto;
     }

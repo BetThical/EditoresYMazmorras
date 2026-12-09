@@ -127,7 +127,7 @@ public class JuegoController {
 
     @Operation(
             summary = "Devuelve datos de los juegos.",
-            description = "Devuelve una lista con los juegos disponibles."
+            description = "Devuelve una lista con los juegos disponibles para el usuario."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -137,7 +137,8 @@ public class JuegoController {
             )
     })
     @GetMapping
-    public List<JuegoDTO> listaJuegos() {
-        return juegos.listaJuegos();
+    public List<JuegoDTO> listaJuegos(Authentication auth) {
+        UUID usuario=usuarios.exigirUsuario(auth.getName());
+        return juegos.listaJuegos(usuario);
     }
 }
