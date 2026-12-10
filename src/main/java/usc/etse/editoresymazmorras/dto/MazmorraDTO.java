@@ -16,9 +16,16 @@ public record MazmorraDTO(
         @Schema(description = "Downvotes de la mazmorra.", example = "7")
         long downvotes,
         @Schema(description = "Identificador del creador de la mazmorra.", example = "17404e5a-fdce-411a-8362-83bcb6ef3a67")
-        UUID creador) {
+        UUID creador,
+        @Schema(description = "Nombre de usuario del creador.", example = "Xabi777")
+        String creadorUsername) {
 
     public static MazmorraDTO de(Mazmorra m) {
-        return new MazmorraDTO(m.getId(), m.getNombre(), m.getUpvotes(), m.getDownvotes(), m.getCreador());
+        return de(m, null);
+    }
+
+    public static MazmorraDTO de(Mazmorra m, String creadorUsername) {
+        return new MazmorraDTO(m.getId(), m.getNombre(), m.getUpvotes(), m.getDownvotes(), m.getCreador(),
+                creadorUsername);
     }
 }

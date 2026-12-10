@@ -206,9 +206,9 @@ function esMia(m) {
     return !!usuarioId() && String(m.creador).toLowerCase() === usuarioId().toLowerCase();
 }
 
-// El DTO solo trae el UUID del creador, así que se muestra acortado salvo que seas tú.
+// Muestra siempre el username del creador (también el tuyo); si no viniera, UUID corto.
 function nombreCreador(m) {
-    return esMia(m) ? "ti" : `${String(m.creador).slice(0, 8)}…`;
+    return m.creadorUsername || `${String(m.creador).slice(0, 8)}…`;
 }
 
 async function cargarMazmorras() {

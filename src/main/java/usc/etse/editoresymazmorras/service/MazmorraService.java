@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import usc.etse.editoresymazmorras.dto.CeldaDTO;
@@ -64,7 +65,7 @@ public class MazmorraService {
         Mazmorra m = new Mazmorra();
         m.setNombre(body.nombre().trim());
         m.setCreador(creador);
-        return MazmorraDTO.de(mazmorras.save(m));
+        return MazmorraDTO.de(mazmorras.save(m), username);
     }
 
     // Mazmorra con todas sus casillas (el editor la carga de una vez).
@@ -132,7 +133,7 @@ public class MazmorraService {
         votos.save(voto);
         m.setUpvotes(votos.countByIdMazmorraAndValor(id, (short) 1));
         m.setDownvotes(votos.countByIdMazmorraAndValor(id, (short) -1));
-        return MazmorraDTO.de(mazmorras.save(m));
+        return MazmorraDTO.de(mazmorras.save(m), usuarios.usernameDe(m.getCreador()));
     }
 
     private Mazmorra buscar(Long id) {
@@ -186,9 +187,11 @@ public class MazmorraService {
     @Transactional(readOnly = true)
     public List<MazmorraDTO> todasMazmorras(UUID creador) {
         List<Mazmorra> listabase = creador == null ? mazmorras.findAll() : mazmorras.findByCreador(creador);
+        Map<UUID, String> nombres = usuarios.usernamesDe(
+                listabase.stream().map(Mazmorra::getCreador).collect(Collectors.toSet()));
         List<MazmorraDTO> listadto = new ArrayList<>();
         for (Mazmorra m : listabase) {
-            listadto.add(MazmorraDTO.de(m));
+            listadto.add(MazmorraDTO.de(m, nombres.get(m.getCreador())));
         }
         return listadto;
     }
